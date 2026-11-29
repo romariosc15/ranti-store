@@ -1,0 +1,84 @@
+import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server'
+import { checkoutSchema, type CheckoutResult } from '~~/shared/schemas/checkout'
+import type { Database } from '~~/shared/types/database'
+import { shippingCost } from '~~/shared/utils/shipping'
+
+// Crea un pedido pendiente de pago. Todo se valida de nuevo aquí: el navegador
+// solo envía qué productos y cuántos; precios, envío y stock los decide el servidor.
+export default defineEventHandler(async (event): Promise<CheckoutResult> => {
+  const parsed = await readValidatedBody(event, body => checkoutSchema.safeParse(body))
+  if (!parsed.success) {
+    throw createError({
+      statusCode: 422,
+      message: 'Datos de compra no válidos',
+      data: { issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), message: i.message })) },
+    })
+  }
+  const input = parsed.data
+
+  const db = serverSupabaseServiceRole<Database>(event)
+
+  // Precios actuales desde la base de datos para calcular el envío
+  const { data: products, error: productsError } = await db
+    .from('products')
+    .select('id, price_cents')
+    .in('id', input.items.map(i => i.productId))
+    .eq('is_published', true)
+
+  if (productsError) throw createError({ statusCode: 503, message: 'Servicio no disponible' })
+  if (!products || products.length !== input.items.length) {
+    throw createError({ statusCode: 409, message: 'Algún producto ya no está disponible' })
+  }
+
+  const priceById = new Map(products.map(p => [p.id, p.price_cents]))
+  const subtotalCents = input.items.reduce((sum, i) => sum + priceById.get(i.productId)! * i.quantity, 0)
+  const shippingCents = shippingCost(subtotalCents, input.departamento) ?? 0
+
+  // Si hay sesión, el pedido queda asociado a la cuenta (si no, compra como invitado)
+  const user = await serverSupabaseUser(event).catch(() => null)
+
+  const { data, error } = await db.rpc('create_order', {
+    p_order: {
+      user_id: user?.sub ?? '',
+      email: input.email,
+      customer_name: input.fullName,
+      phone: input.phone,
+      document_type: input.documentType,
+      document_number: input.documentNumber,
+      business_name: input.documentType === 'factura' ? (input.businessName ?? '') : '',
+      shipping_address: {
+        departamento: input.departamento,
+        provincia: input.provincia,
+        distrito: input.distrito,
+        direccion: input.direccion,
+        referencia: input.referencia ?? null,
+      },
+      shipping_cents: shippingCents,
+      expected_subtotal_cents: subtotalCents,
+    },
+    p_items: input.items.map(i => ({ product_id: i.productId, quantity: i.quantity })),
+  })
+
+  if (error) {
+    const conflicts: Record<string, string> = {
+      P0001: 'No hay stock suficiente de algún producto',
+      P0002: 'Algún producto ya no está disponible',
+      P0003: 'Los precios cambiaron, revisa tu carrito',
+    }
+    const message = conflicts[error.code]
+    if (message) throw createError({ statusCode: 409, message })
+    console.error('[checkout]', error)
+    throw createError({ statusCode: 500, message: 'No pudimos registrar tu pedido' })
+  }
+
+  const order = data?.[0]
+  if (!order) throw createError({ statusCode: 500, message: 'No pudimos registrar tu pedido' })
+
+  setResponseStatus(event, 201)
+  return {
+    orderId: order.order_id,
+    subtotalCents: order.subtotal_cents,
+    shippingCents: order.shipping_cents,
+    totalCents: order.total_cents,
+  }
+})

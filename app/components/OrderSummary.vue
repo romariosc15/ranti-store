@@ -1,0 +1,62 @@
+<script setup lang="ts">
+import { FREE_SHIPPING_FROM_CENTS } from '~~/shared/utils/shipping'
+
+const props = defineProps<{
+  subtotalCents: number
+  /** null = aún no se puede calcular (falta el departamento) */
+  shippingCents: number | null
+}>()
+
+const total = computed(() => props.subtotalCents + (props.shippingCents ?? 0))
+const igv = computed(() => splitIGV(total.value).igvCents)
+const missingForFree = computed(() => FREE_SHIPPING_FROM_CENTS - props.subtotalCents)
+</script>
+
+<template>
+  <section
+    aria-labelledby="summary-title"
+    class="rounded-lg border border-default p-5 space-y-3"
+  >
+    <h2
+      id="summary-title"
+      class="font-semibold text-lg"
+    >
+      Resumen
+    </h2>
+    <dl class="space-y-2 text-sm">
+      <div class="flex justify-between">
+        <dt>Subtotal</dt>
+        <dd>{{ formatPEN(subtotalCents) }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt>Envío</dt>
+        <dd>
+          <template v-if="shippingCents === null">
+            Se calcula con tu dirección
+          </template>
+          <template v-else-if="shippingCents === 0">
+            Gratis
+          </template>
+          <template v-else>
+            {{ formatPEN(shippingCents) }}
+          </template>
+        </dd>
+      </div>
+      <div class="flex justify-between text-base font-bold border-t border-default pt-2">
+        <dt>Total</dt>
+        <dd>{{ formatPEN(total) }}</dd>
+      </div>
+      <div class="flex justify-between text-muted">
+        <dt>IGV incluido</dt>
+        <dd>{{ formatPEN(igv) }}</dd>
+      </div>
+    </dl>
+    <p
+      v-if="missingForFree > 0"
+      class="text-sm text-muted"
+    >
+      Te faltan {{ formatPEN(missingForFree) }} para el envío gratis.
+    </p>
+    <slot />
+  </section>
+</template>

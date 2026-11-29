@@ -92,6 +92,9 @@ export type Database = {
           id: string
           user_id: string | null
           email: string
+          customer_name: string | null
+          phone: string | null
+          business_name: string | null
           status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'
           document_type: 'boleta' | 'factura'
           document_number: string | null
@@ -134,6 +137,10 @@ export type Database = {
       admin_sales_by_day: {
         Args: { days?: number }
         Returns: { day: string, revenue_cents: number, orders_count: number }[]
+      }
+      create_order: {
+        Args: { p_order: Json, p_items: Json }
+        Returns: { order_id: string, subtotal_cents: number, shipping_cents: number, total_cents: number }[]
       }
       admin_top_products: {
         Args: { days?: number, max_rows?: number }

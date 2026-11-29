@@ -81,7 +81,7 @@ export default defineNuxtConfig({
   },
 
   robots: {
-    disallow: ['/admin', '/cuenta', '/login', '/confirmar'],
+    disallow: ['/admin', '/cuenta', '/login', '/confirmar', '/carrito', '/checkout', '/pedido'],
   },
 
   schemaOrg: {
@@ -92,7 +92,7 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
-    exclude: ['/admin/**', '/cuenta/**', '/login', '/confirmar'],
+    exclude: ['/admin/**', '/cuenta/**', '/login', '/confirmar', '/carrito', '/checkout', '/pedido/**'],
     sources: ['/api/__sitemap__/urls'],
   },
 
