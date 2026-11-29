@@ -82,7 +82,7 @@ pnpm exec wrangler login
 pnpm deploy                # build + wrangler deploy (crea el KV de caché la primera vez)
 ```
 
-Luego, en *Workers → ranti-store → Settings → Variables*, agrega `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_PUBLIC_SITE_URL` y, si quieres, las credenciales demo.
+Luego, en *Workers → ranti-store → Settings → Variables*, agrega `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_PUBLIC_SITE_URL`, `NUXT_SUPABASE_SECRET_KEY` (como *secret*) y, si quieres, las credenciales demo.
 
 ## Scripts
 
@@ -104,7 +104,8 @@ Luego, en *Workers → ranti-store → Settings → Variables*, agrega `NUXT_PUB
 
 ## Hoja de ruta
 
-- [ ] Carrito (Pinia) y checkout con boleta/factura (DNI/RUC) y ubigeo
+- [x] Carrito (Pinia) y checkout con boleta/factura (DNI/RUC), envío por departamento
+- [ ] Selector completo de ubigeo (provincias y distritos)
 - [ ] Pagos: Culqi o Izipay (tarjeta + Yape) y Mercado Pago, en modo prueba
 - [ ] Edición completa de productos, banners e imágenes en el panel
 - [ ] Búsqueda con filtros por especificaciones

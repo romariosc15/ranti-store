@@ -139,13 +139,7 @@ useSchemaOrg([
           {{ p.stock > 0 ? `En stock (${p.stock} disponibles)` : 'Agotado' }}
         </p>
 
-        <UButton
-          size="xl"
-          block
-          icon="i-lucide-shopping-cart"
-          label="Agregar al carrito"
-          :disabled="p.stock === 0"
-        />
+        <AddToCart :product="p" />
       </div>
     </div>
 
