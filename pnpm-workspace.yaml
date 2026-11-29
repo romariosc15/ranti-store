@@ -1,0 +1,14 @@
+allowBuilds:
+  esbuild: true
+  supabase: true
+  vue-demi: true
+  workerd: true
+permissions:
+  '@nuxtjs/robots':
+    skills: false
+  '@nuxtjs/sitemap':
+    skills: false
+  nuxt-schema-org:
+    skills: false
+  nuxt-site-config:
+    skills: false

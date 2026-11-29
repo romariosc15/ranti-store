@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ranti-store",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".output/public",
+    "binding": "ASSETS"
+  },
+  // Caché de páginas (SWR). Sin "id", wrangler crea el namespace KV
+  // automáticamente en el primer despliegue.
+  "kv_namespaces": [
+    { "binding": "CACHE" }
+  ],
+  "observability": { "enabled": true }
+  // NUXT_PUBLIC_SUPABASE_URL, NUXT_PUBLIC_SUPABASE_KEY y demás NUXT_PUBLIC_* se configuran como variables
+  // en el panel de Cloudflare o con: pnpm wrangler secret put NOMBRE
+}

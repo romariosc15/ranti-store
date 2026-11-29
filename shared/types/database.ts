@@ -1,0 +1,148 @@
+// Tipos de la base de datos en el formato de `supabase gen types typescript`.
+// Cuando tengas el proyecto en Supabase, regenéralos con:
+//   pnpm db:types
+// (escrito a mano a partir de supabase/migrations/20261129000000_init.sql)
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+type Timestamps = { created_at: string }
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: {
+        Row: { id: string, full_name: string | null, role: 'customer' | 'admin' | 'demo_admin' } & Timestamps
+        Insert: { id: string, full_name?: string | null, role?: 'customer' | 'admin' | 'demo_admin', created_at?: string }
+        Update: { full_name?: string | null }
+        Relationships: []
+      }
+      categories: {
+        Row: { id: number, slug: string, name: string, description: string | null, sort_order: number }
+        Insert: { slug: string, name: string, description?: string | null, sort_order?: number }
+        Update: { slug?: string, name?: string, description?: string | null, sort_order?: number }
+        Relationships: []
+      }
+      brands: {
+        Row: { id: number, slug: string, name: string }
+        Insert: { slug: string, name: string }
+        Update: { slug?: string, name?: string }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          id: number
+          slug: string
+          name: string
+          description: string | null
+          category_id: number | null
+          brand_id: number | null
+          price_cents: number
+          compare_at_cents: number | null
+          stock: number
+          specs: Json
+          images: string[]
+          is_published: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          slug: string
+          name: string
+          description?: string | null
+          category_id?: number | null
+          brand_id?: number | null
+          price_cents: number
+          compare_at_cents?: number | null
+          stock?: number
+          specs?: Json
+          images?: string[]
+          is_published?: boolean
+        }
+        Update: Partial<Database['public']['Tables']['products']['Insert']>
+        Relationships: [
+          { foreignKeyName: 'products_category_id_fkey', columns: ['category_id'], isOneToOne: false, referencedRelation: 'categories', referencedColumns: ['id'] },
+          { foreignKeyName: 'products_brand_id_fkey', columns: ['brand_id'], isOneToOne: false, referencedRelation: 'brands', referencedColumns: ['id'] },
+        ]
+      }
+      banners: {
+        Row: {
+          id: number
+          title: string
+          subtitle: string | null
+          image_url: string | null
+          image_alt: string | null
+          link: string | null
+          is_active: boolean
+          sort_order: number
+        }
+        Insert: {
+          title: string
+          subtitle?: string | null
+          image_url?: string | null
+          image_alt?: string | null
+          link?: string | null
+          is_active?: boolean
+          sort_order?: number
+        }
+        Update: Partial<Database['public']['Tables']['banners']['Insert']>
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          id: string
+          user_id: string | null
+          email: string
+          status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'
+          document_type: 'boleta' | 'factura'
+          document_number: string | null
+          shipping_address: Json
+          subtotal_cents: number
+          shipping_cents: number
+          total_cents: number
+          payment_provider: string | null
+          payment_reference: string | null
+          created_at: string
+        }
+        Insert: never
+        Update: { status?: Database['public']['Tables']['orders']['Row']['status'] }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          id: number
+          order_id: string
+          product_id: number | null
+          product_name: string
+          unit_price_cents: number
+          quantity: number
+        }
+        Insert: never
+        Update: never
+        Relationships: [
+          { foreignKeyName: 'order_items_order_id_fkey', columns: ['order_id'], isOneToOne: false, referencedRelation: 'orders', referencedColumns: ['id'] },
+        ]
+      }
+    }
+    Views: { [_ in never]: never }
+    Functions: {
+      is_admin: { Args: Record<string, never>, Returns: boolean }
+      is_staff: { Args: Record<string, never>, Returns: boolean }
+      admin_kpis: {
+        Args: { days?: number }
+        Returns: { revenue_cents: number, orders_count: number, avg_ticket_cents: number, customers_count: number }[]
+      }
+      admin_sales_by_day: {
+        Args: { days?: number }
+        Returns: { day: string, revenue_cents: number, orders_count: number }[]
+      }
+      admin_top_products: {
+        Args: { days?: number, max_rows?: number }
+        Returns: { product_name: string, units: number, revenue_cents: number }[]
+      }
+    }
+    Enums: { [_ in never]: never }
+    CompositeTypes: { [_ in never]: never }
+  }
+}
+
+export type Tables<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row']
