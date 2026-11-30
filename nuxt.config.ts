@@ -62,6 +62,13 @@ export default defineNuxtConfig({
       // Contacto mostrado en el header, footer y botón flotante (vacío = se oculta)
       whatsappNumber: '', // formato internacional sin "+", p. ej. 51987654321
       contactPhone: '',
+      contactEmail: 'hola@ranti.pe',
+      businessHours: 'Lunes a sábado de 9:00 a. m. a 7:00 p. m.',
+      // Datos del proveedor (obligatorios en el Libro de Reclamaciones).
+      // Valores de demostración: reemplazar con los datos reales del cliente.
+      companyName: 'Ranti Store S.A.C. (empresa de demostración)',
+      companyRuc: '20XXXXXXXXX',
+      companyAddress: 'Av. Ejemplo 123, Miraflores, Lima, Perú',
     },
   },
 

@@ -192,3 +192,24 @@ values
    59900, 69900, 18,
    '{"Pantalla":"1.9\" AMOLED","Sensores":"Ritmo cardiaco, SpO2, GPS","Batería":"Hasta 10 días","Resistencia":"5 ATM"}',
    '{products/inti-watch-s-1.webp}', true);
+
+-- Preguntas frecuentes (editables desde el panel; base del futuro chatbot)
+insert into public.faqs (category, question, answer, sort_order) values
+  ('Envíos', '¿Hacen envíos a todo el Perú?',
+   'Sí. Enviamos a los 25 departamentos. En Lima Metropolitana y Callao el envío cuesta S/ 15 y llega en 24 a 48 horas hábiles; en provincias cuesta S/ 25 y llega en 3 a 5 días hábiles.', 1),
+  ('Envíos', '¿Desde qué monto el envío es gratis?',
+   'Todas las compras desde S/ 500 tienen envío gratis a cualquier parte del Perú.', 2),
+  ('Envíos', '¿Cómo hago seguimiento a mi pedido?',
+   'Al confirmar tu compra recibes un número de pedido. Con ese número puedes escribirnos por WhatsApp o desde la página de Contacto y te informamos el estado del envío.', 3),
+  ('Pagos', '¿Qué medios de pago aceptan?',
+   'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express), Yape, Plin y Mercado Pago. Todos los pagos se procesan en pasarelas seguras: nunca guardamos los datos de tu tarjeta.', 4),
+  ('Pagos', '¿Puedo pagar en cuotas?',
+   'Sí, con tarjeta de crédito puedes pagar en cuotas según las condiciones de tu banco.', 5),
+  ('Comprobantes', '¿Emiten boleta o factura?',
+   'Emitimos boleta electrónica con tu DNI o factura electrónica con tu RUC. Elige el tipo de comprobante al finalizar la compra; lo recibirás por correo.', 6),
+  ('Garantía', '¿Los productos tienen garantía?',
+   'Todos nuestros productos son originales y tienen 12 meses de garantía oficial contra defectos de fábrica.', 7),
+  ('Garantía', '¿Puedo cambiar o devolver un producto?',
+   'Tienes 7 días desde que recibes tu pedido para solicitar un cambio o devolución, siempre que el producto esté sin uso, con su empaque y accesorios completos.', 8),
+  ('Atención', '¿Cómo presento un reclamo?',
+   'Puedes registrarlo en nuestro Libro de Reclamaciones virtual. Recibirás un número de reclamo y te responderemos en un plazo máximo de 15 días hábiles.', 9);
