@@ -90,7 +90,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
             :to="`/productos?categoria=${c.slug}`"
             class="group flex flex-col items-center gap-3 rounded-2xl bg-surface p-4 text-center transition hover:shadow-md hover:-translate-y-0.5"
           >
-            <span class="size-28 md:size-36 overflow-hidden rounded-xl bg-default">
+            <span class="size-28 md:size-36 overflow-hidden rounded-xl bg-card">
               <img
                 v-if="c.image_url"
                 :src="media(c.image_url)"
@@ -114,20 +114,18 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
       aria-labelledby="deals-title"
     >
       <div class="container-ranti">
-        <HomeSectionHeading
-          id="deals-title"
+        <HomeProductRail
+          :products="deals"
+          label="Ofertas de la semana"
           title="Ofertas de la semana"
+          heading-id="deals-title"
           icon="i-lucide-flame"
           :link="{ label: 'Ver todas', to: '/productos?ofertas=1' }"
         >
           <template #extra>
             <HomeCountdown />
           </template>
-        </HomeSectionHeading>
-        <HomeProductRail
-          :products="deals"
-          label="Ofertas de la semana"
-        />
+        </HomeProductRail>
       </div>
     </section>
 
@@ -142,20 +140,23 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
         title="Lo más buscado"
         icon="i-lucide-sparkles"
       />
-      <UTabs
-        v-model="activeTab"
-        :items="tabs"
-        :content="false"
-        color="primary"
-        variant="pill"
-        class="mb-6"
-        :ui="{ list: 'bg-surface w-full sm:w-auto', trigger: 'px-4' }"
-      />
       <HomeProductRail
         :key="String(activeTab)"
         :products="tabProducts"
         label="Productos de la categoría seleccionada"
-      />
+      >
+        <!-- Pestañas a la izquierda, flechas del carrusel a la derecha -->
+        <template #extra>
+          <UTabs
+            v-model="activeTab"
+            :items="tabs"
+            :content="false"
+            color="primary"
+            variant="pill"
+            :ui="{ list: 'bg-surface', trigger: 'px-4' }"
+          />
+        </template>
+      </HomeProductRail>
     </section>
 
     <!-- Marcas -->
@@ -181,7 +182,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
         >
           <NuxtLink
             :to="`/productos?marca=${b.slug}`"
-            class="flex h-20 items-center justify-center rounded-xl border border-default bg-default text-xl font-extrabold tracking-tight text-muted transition hover:text-primary hover:border-primary/40"
+            class="flex h-20 items-center justify-center rounded-xl border border-default bg-card text-xl font-extrabold tracking-tight text-muted transition hover:text-primary hover:border-primary/40"
           >
             {{ b.name }}
           </NuxtLink>

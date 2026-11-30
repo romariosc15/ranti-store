@@ -38,7 +38,7 @@ function useDemo() {
 
 <template>
   <div class="container-ranti py-12">
-    <div class="mx-auto max-w-md space-y-6 rounded-2xl border border-default bg-default p-8 shadow-sm">
+    <div class="mx-auto max-w-md space-y-6 rounded-2xl border border-default bg-card p-8 shadow-sm">
       <h1 class="text-2xl font-bold">
         Ingresar
       </h1>
