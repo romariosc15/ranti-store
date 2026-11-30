@@ -16,23 +16,42 @@ export type ProductSummary = Pick<
 
 export type ProductDetail = ProductSummary & Pick<Tables<'products'>, 'description' | 'specs' | 'updated_at'>
 
-const SUMMARY_FIELDS = 'id, slug, name, price_cents, compare_at_cents, stock, images, category:categories(slug, name), brand:brands(slug, name)'
+export const SORT_OPTIONS = {
+  'relevancia': { label: 'Destacados', column: 'name', ascending: true },
+  'precio-asc': { label: 'Precio: menor a mayor', column: 'price_cents', ascending: true },
+  'precio-desc': { label: 'Precio: mayor a menor', column: 'price_cents', ascending: false },
+  'nombre': { label: 'Nombre (A-Z)', column: 'name', ascending: true },
+} as const
+
+export type SortKey = keyof typeof SORT_OPTIONS
 
 export interface ProductFilters {
   category?: string
+  brand?: string
   search?: string
+  onSale?: boolean
+  excludeId?: number
+  sort?: SortKey
   limit?: number
 }
 
 export async function listProducts(client: Client, filters: ProductFilters = {}): Promise<ProductSummary[]> {
+  // "!inner" convierte el join en filtro: solo productos de esa categoría/marca
+  const category = filters.category ? 'category:categories!inner(slug, name)' : 'category:categories(slug, name)'
+  const brand = filters.brand ? 'brand:brands!inner(slug, name)' : 'brand:brands(slug, name)'
+  const sort = SORT_OPTIONS[filters.sort ?? 'relevancia'] ?? SORT_OPTIONS.relevancia
+
   let query = client
     .from('products')
-    .select(filters.category ? SUMMARY_FIELDS.replace('categories(', 'categories!inner(') : SUMMARY_FIELDS)
+    .select(`id, slug, name, price_cents, compare_at_cents, stock, images, ${category}, ${brand}`)
     .eq('is_published', true)
-    .order('name')
+    .order(sort.column, { ascending: sort.ascending })
 
   if (filters.category) query = query.eq('category.slug', filters.category)
+  if (filters.brand) query = query.eq('brand.slug', filters.brand)
   if (filters.search) query = query.ilike('name', `%${filters.search}%`)
+  if (filters.onSale) query = query.not('compare_at_cents', 'is', null)
+  if (filters.excludeId) query = query.neq('id', filters.excludeId)
   if (filters.limit) query = query.limit(filters.limit)
 
   const { data, error } = await query
@@ -43,7 +62,7 @@ export async function listProducts(client: Client, filters: ProductFilters = {})
 export async function getProductBySlug(client: Client, slug: string): Promise<ProductDetail | null> {
   const { data, error } = await client
     .from('products')
-    .select(`${SUMMARY_FIELDS}, description, specs, updated_at`)
+    .select('id, slug, name, price_cents, compare_at_cents, stock, images, description, specs, updated_at, category:categories(slug, name), brand:brands(slug, name)')
     .eq('slug', slug)
     .eq('is_published', true)
     .maybeSingle()
@@ -54,6 +73,12 @@ export async function getProductBySlug(client: Client, slug: string): Promise<Pr
 
 export async function listCategories(client: Client): Promise<Tables<'categories'>[]> {
   const { data, error } = await client.from('categories').select('*').order('sort_order')
+  if (error) throw error
+  return data
+}
+
+export async function listBrands(client: Client): Promise<Tables<'brands'>[]> {
+  const { data, error } = await client.from('brands').select('*').order('name')
   if (error) throw error
   return data
 }

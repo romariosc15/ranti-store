@@ -37,53 +37,55 @@ function useDemo() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-sm space-y-6">
-    <h1 class="text-2xl font-bold">
-      Ingresar
-    </h1>
+  <div class="container-ranti py-12">
+    <div class="mx-auto max-w-md space-y-6 rounded-2xl border border-default bg-default p-8 shadow-sm">
+      <h1 class="text-2xl font-bold">
+        Ingresar
+      </h1>
 
-    <UAlert
-      v-if="hasDemo"
-      icon="i-lucide-info"
-      title="Cuenta de demostración"
-      description="Explora el panel en modo solo lectura."
-      :actions="[{ label: 'Usar cuenta demo', onClick: useDemo }]"
-    />
-
-    <UForm
-      :schema="schema"
-      :state="state"
-      class="space-y-4"
-      @submit="onSubmit"
-    >
-      <UFormField
-        label="Correo"
-        name="email"
-      >
-        <UInput
-          v-model="state.email"
-          type="email"
-          autocomplete="email"
-          class="w-full"
-        />
-      </UFormField>
-      <UFormField
-        label="Contraseña"
-        name="password"
-      >
-        <UInput
-          v-model="state.password"
-          type="password"
-          autocomplete="current-password"
-          class="w-full"
-        />
-      </UFormField>
-      <UButton
-        type="submit"
-        block
-        :loading="loading"
-        label="Ingresar"
+      <UAlert
+        v-if="hasDemo"
+        icon="i-lucide-info"
+        title="Cuenta de demostración"
+        description="Explora el panel en modo solo lectura."
+        :actions="[{ label: 'Usar cuenta demo', onClick: useDemo }]"
       />
-    </UForm>
+
+      <UForm
+        :schema="schema"
+        :state="state"
+        class="space-y-4"
+        @submit="onSubmit"
+      >
+        <UFormField
+          label="Correo"
+          name="email"
+        >
+          <UInput
+            v-model="state.email"
+            type="email"
+            autocomplete="email"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField
+          label="Contraseña"
+          name="password"
+        >
+          <UInput
+            v-model="state.password"
+            type="password"
+            autocomplete="current-password"
+            class="w-full"
+          />
+        </UFormField>
+        <UButton
+          type="submit"
+          block
+          :loading="loading"
+          label="Ingresar"
+        />
+      </UForm>
+    </div>
   </div>
 </template>

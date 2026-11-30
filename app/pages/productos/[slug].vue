@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { getProductBySlug } from '~/services/catalog'
+import { getProductBySlug, listProducts } from '~/services/catalog'
 
 const client = useSupabaseClient()
 const route = useRoute()
+const media = useMediaUrl()
 const slug = String(route.params.slug)
 
 const { data: product, error } = await useAsyncData(
@@ -17,14 +18,31 @@ if (!product.value) {
 
 const p = product.value
 const discount = discountPercent(p.price_cents, p.compare_at_cents)
+const savings = p.compare_at_cents ? p.compare_at_cents - p.price_cents : 0
 const igv = splitIGV(p.price_cents)
 const specs = Object.entries((p.specs ?? {}) as Record<string, string>)
+const images = p.images.map(path => media(path)!).filter(Boolean)
+const activeImage = ref(0)
+
+// Relacionados: misma categoría (sin bloquear la página si fallan)
+const { data: related } = await useAsyncData(`related-${slug}`, () =>
+  p.category
+    ? listProducts(client, { category: p.category.slug, excludeId: p.id, limit: 8 }).catch(() => [])
+    : Promise.resolve([]),
+)
+
+const perks = [
+  { icon: 'i-lucide-truck', text: 'Envío a todo el Perú (gratis desde S/ 500)' },
+  { icon: 'i-lucide-badge-check', text: 'Garantía oficial de 12 meses' },
+  { icon: 'i-lucide-rotate-ccw', text: 'Cambios y devoluciones en 7 días' },
+  { icon: 'i-lucide-smartphone', text: 'Paga con tarjeta, Yape o Plin' },
+]
 
 useSeoMeta({
   title: p.name,
   description: p.description ?? `${p.name} en Ranti Store`,
   ogType: 'website',
-  ogImage: p.images[0],
+  ogImage: images[0],
 })
 
 // Datos estructurados: precio, disponibilidad y marca en los resultados de Google
@@ -32,7 +50,7 @@ useSchemaOrg([
   defineProduct({
     name: p.name,
     description: p.description ?? undefined,
-    image: p.images.length ? p.images : undefined,
+    image: images.length ? images : undefined,
     sku: String(p.id),
     brand: p.brand ? { '@type': 'Brand', 'name': p.brand.name } : undefined,
     offers: {
@@ -53,128 +71,231 @@ useSchemaOrg([
 </script>
 
 <template>
-  <article class="space-y-8">
-    <nav aria-label="Migas de pan">
-      <ol class="flex flex-wrap gap-2 text-sm text-muted">
-        <li>
-          <NuxtLink
-            to="/"
-            class="hover:text-primary"
-          >Inicio</NuxtLink> /
-        </li>
-        <li>
-          <NuxtLink
-            to="/productos"
-            class="hover:text-primary"
-          >Productos</NuxtLink> /
-        </li>
-        <li
-          v-if="p.category"
-        >
-          <NuxtLink
-            :to="`/productos?categoria=${p.category.slug}`"
-            class="hover:text-primary"
-          >
-            {{ p.category.name }}
-          </NuxtLink> /
-        </li>
-        <li aria-current="page">
-          {{ p.name }}
-        </li>
-      </ol>
-    </nav>
-
-    <div class="grid md:grid-cols-2 gap-8">
-      <div class="aspect-square rounded-xl bg-elevated flex items-center justify-center overflow-hidden">
-        <NuxtImg
-          v-if="p.images[0]"
-          :src="p.images[0]"
-          :alt="p.name"
-          width="800"
-          height="800"
-          fetchpriority="high"
-        />
-        <UIcon
-          v-else
-          name="i-lucide-cpu"
-          class="size-32 text-dimmed"
-          aria-hidden="true"
-        />
-      </div>
-
-      <div class="space-y-4">
-        <p
-          v-if="p.brand"
-          class="text-sm uppercase tracking-wide text-muted"
-        >
-          {{ p.brand.name }}
-        </p>
-        <h1 class="text-3xl font-bold">
-          {{ p.name }}
-        </h1>
-        <p class="text-muted">
-          {{ p.description }}
-        </p>
-
-        <div class="flex items-baseline gap-3">
-          <p class="text-3xl font-bold">
-            {{ formatPEN(p.price_cents) }}
-          </p>
-          <template v-if="discount">
-            <p class="text-muted line-through">
-              <span class="sr-only">Precio anterior:</span>
-              {{ formatPEN(p.compare_at_cents!) }}
-            </p>
-            <UBadge
-              :label="`-${discount}%`"
-              variant="soft"
+  <div>
+    <div class="bg-surface border-b border-default">
+      <nav
+        aria-label="Migas de pan"
+        class="container-ranti py-4"
+      >
+        <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted">
+          <li class="flex items-center gap-1.5">
+            <NuxtLink
+              to="/"
+              class="hover:text-primary"
+            >Inicio</NuxtLink>
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="size-4"
+              aria-hidden="true"
             />
-          </template>
-        </div>
-        <p class="text-sm text-muted">
-          Incluye IGV ({{ formatPEN(igv.igvCents) }})
-        </p>
-
-        <p :class="p.stock > 0 ? 'text-success' : 'text-error'">
-          {{ p.stock > 0 ? `En stock (${p.stock} disponibles)` : 'Agotado' }}
-        </p>
-
-        <AddToCart :product="p" />
-      </div>
+          </li>
+          <li
+            v-if="p.category"
+            class="flex items-center gap-1.5"
+          >
+            <NuxtLink
+              :to="`/productos?categoria=${p.category.slug}`"
+              class="hover:text-primary"
+            >
+              {{ p.category.name }}
+            </NuxtLink>
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="size-4"
+              aria-hidden="true"
+            />
+          </li>
+          <li
+            aria-current="page"
+            class="font-medium text-highlighted"
+          >
+            {{ p.name }}
+          </li>
+        </ol>
+      </nav>
     </div>
 
-    <section
-      v-if="specs.length"
-      aria-labelledby="specs-title"
-    >
-      <h2
-        id="specs-title"
-        class="text-xl font-bold mb-4"
-      >
-        Especificaciones
-      </h2>
-      <table class="w-full text-sm border border-default rounded-lg overflow-hidden">
-        <caption class="sr-only">
-          Especificaciones técnicas de {{ p.name }}
-        </caption>
-        <tbody>
-          <tr
-            v-for="[key, value] in specs"
-            :key="key"
-            class="border-b border-default last:border-0"
-          >
-            <th
-              scope="row"
-              class="text-left font-medium p-3 bg-elevated w-1/3"
+    <article class="container-ranti py-8 space-y-14">
+      <div class="grid gap-10 lg:grid-cols-2">
+        <!-- Galería -->
+        <div class="space-y-3">
+          <div class="relative aspect-square overflow-hidden rounded-2xl bg-surface">
+            <img
+              v-if="images.length"
+              :src="images[activeImage]"
+              :alt="`${p.name}, imagen ${activeImage + 1} de ${images.length}`"
+              width="800"
+              height="800"
+              fetchpriority="high"
+              class="size-full object-cover"
             >
-              {{ key }}
-            </th>
-            <td class="p-3">
-              {{ value }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-  </article>
+            <div
+              v-else
+              class="size-full flex items-center justify-center"
+            >
+              <UIcon
+                name="i-lucide-cpu"
+                class="size-32 text-dimmed"
+                aria-hidden="true"
+              />
+            </div>
+            <span
+              v-if="discount"
+              class="absolute left-4 top-4 rounded-full bg-deal px-3 py-1 text-sm font-bold text-white"
+            >-{{ discount }}%</span>
+          </div>
+          <ul
+            v-if="images.length > 1"
+            class="flex gap-3"
+            aria-label="Imágenes del producto"
+          >
+            <li
+              v-for="(src, i) in images"
+              :key="src"
+            >
+              <button
+                type="button"
+                class="size-20 overflow-hidden rounded-lg border-2 transition"
+                :class="i === activeImage ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'"
+                :aria-label="`Ver imagen ${i + 1}`"
+                :aria-pressed="i === activeImage"
+                @click="activeImage = i"
+              >
+                <img
+                  :src="src"
+                  alt=""
+                  width="80"
+                  height="80"
+                  class="size-full object-cover"
+                >
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Información -->
+        <div class="space-y-5">
+          <div>
+            <NuxtLink
+              v-if="p.brand"
+              :to="`/productos?marca=${p.brand.slug}`"
+              class="text-sm font-semibold uppercase tracking-wide text-primary hover:underline"
+            >
+              {{ p.brand.name }}
+            </NuxtLink>
+            <h1 class="mt-1 text-3xl md:text-4xl font-extrabold tracking-tight text-highlighted">
+              {{ p.name }}
+            </h1>
+            <p class="mt-1 text-sm text-muted">
+              SKU: RNT-{{ String(p.id).padStart(5, '0') }}
+            </p>
+          </div>
+
+          <p class="text-muted">
+            {{ p.description }}
+          </p>
+
+          <div class="rounded-2xl bg-surface p-5 space-y-2">
+            <div class="flex flex-wrap items-baseline gap-3">
+              <p class="text-4xl font-extrabold text-highlighted">
+                {{ formatPEN(p.price_cents) }}
+              </p>
+              <p
+                v-if="discount"
+                class="text-lg text-muted line-through"
+              >
+                <span class="sr-only">Precio anterior:</span>
+                {{ formatPEN(p.compare_at_cents!) }}
+              </p>
+            </div>
+            <p
+              v-if="savings"
+              class="font-semibold text-deal"
+            >
+              Ahorras {{ formatPEN(savings) }}
+            </p>
+            <p class="text-sm text-muted">
+              Incluye IGV ({{ formatPEN(igv.igvCents) }})
+            </p>
+            <p
+              class="flex items-center gap-2 text-sm font-medium"
+              :class="p.stock > 0 ? 'text-success' : 'text-error'"
+            >
+              <UIcon
+                :name="p.stock > 0 ? 'i-lucide-circle-check' : 'i-lucide-circle-x'"
+                class="size-4"
+                aria-hidden="true"
+              />
+              {{ p.stock > 0 ? (p.stock <= 5 ? `¡Solo quedan ${p.stock}!` : 'En stock, listo para enviar') : 'Agotado' }}
+            </p>
+          </div>
+
+          <AddToCart :product="p" />
+
+          <ul class="grid sm:grid-cols-2 gap-3">
+            <li
+              v-for="perk in perks"
+              :key="perk.text"
+              class="flex items-center gap-3 rounded-xl border border-default p-3 text-sm"
+            >
+              <UIcon
+                :name="perk.icon"
+                class="size-5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              {{ perk.text }}
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <section
+        v-if="specs.length"
+        aria-labelledby="specs-title"
+      >
+        <h2
+          id="specs-title"
+          class="text-2xl font-extrabold mb-4"
+        >
+          Especificaciones técnicas
+        </h2>
+        <table class="w-full text-sm rounded-2xl overflow-hidden border border-default">
+          <caption class="sr-only">
+            Especificaciones técnicas de {{ p.name }}
+          </caption>
+          <tbody>
+            <tr
+              v-for="([key, value], i) in specs"
+              :key="key"
+              :class="i % 2 === 0 ? 'bg-surface' : 'bg-default'"
+            >
+              <th
+                scope="row"
+                class="w-1/3 p-4 text-left font-semibold"
+              >
+                {{ key }}
+              </th>
+              <td class="p-4">
+                {{ value }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section
+        v-if="related?.length"
+        aria-labelledby="related-title"
+      >
+        <HomeSectionHeading
+          id="related-title"
+          title="También te puede interesar"
+        />
+        <HomeProductRail
+          :products="related"
+          label="Productos relacionados"
+        />
+      </section>
+    </article>
+  </div>
 </template>
