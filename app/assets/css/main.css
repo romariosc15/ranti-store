@@ -8,7 +8,9 @@
   --color-navy-950: #07103a;
   --color-navy-900: #0b1b5c;
   --color-navy-800: #12287f;
+  /* Capas de fondo: página (--ui-bg) < sección (surface) < tarjeta (card) */
   --color-surface: #f1f5fb; /* fondo de secciones (gris azulado claro) */
+  --color-card: #ffffff; /* tarjetas de producto, categorías y paneles */
   --color-deal: #e11d48; /* etiquetas de oferta */
   --color-warn: #f59e0b; /* contador y destacados */
 }
@@ -21,11 +23,20 @@
   --ui-radius: 0.5rem;
 }
 
+/* Modo oscuro "azul noche": cada capa es un escalón más clara que la anterior
+   para que secciones y tarjetas se distingan sin usar bordes fuertes */
 .dark {
   --ui-primary: var(--ui-color-primary-400);
   --ui-text-muted: var(--ui-color-neutral-400);
   --ui-text-dimmed: var(--ui-color-neutral-400);
-  --color-surface: #0f172a;
+  --ui-bg: #0b1120; /* página */
+  --ui-bg-elevated: #16213b;
+  --ui-bg-muted: #111a2e;
+  --ui-border: #24324f;
+  --ui-border-muted: #1c2842;
+  --ui-border-accented: #31426a;
+  --color-surface: #111a2e; /* secciones */
+  --color-card: #16213b; /* tarjetas */
 }
 
 /* Enlace "Saltar al contenido": visible solo al recibir foco con teclado */

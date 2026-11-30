@@ -39,7 +39,7 @@ useSeoMeta({ title: 'Carrito', robots: 'noindex' })
           class="grid lg:grid-cols-[1fr_360px] gap-8 items-start"
         >
           <ul
-            class="divide-y divide-default border border-default rounded-2xl bg-default"
+            class="divide-y divide-default border border-default rounded-2xl bg-card"
             aria-label="Productos en el carrito"
           >
             <li

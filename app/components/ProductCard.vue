@@ -33,7 +33,7 @@ function addToCart() {
   <!-- Versión compacta: fila horizontal para listas ("Más para ti") -->
   <article
     v-if="compact"
-    class="group relative flex items-center gap-4 rounded-xl border border-default bg-default p-3 hover:shadow-md transition"
+    class="group relative flex items-center gap-4 rounded-xl border border-default bg-card p-3 hover:shadow-md transition"
   >
     <div class="size-20 shrink-0 rounded-lg bg-surface overflow-hidden">
       <img
@@ -67,7 +67,7 @@ function addToCart() {
 
   <article
     v-else
-    class="group relative flex h-full flex-col rounded-2xl border border-default bg-default p-3 transition hover:border-primary/40 hover:shadow-lg"
+    class="group relative flex h-full flex-col rounded-2xl border border-default bg-card p-3 transition hover:border-primary/40 hover:shadow-lg"
   >
     <div class="relative aspect-square overflow-hidden rounded-xl bg-surface">
       <img

@@ -287,13 +287,11 @@ useSchemaOrg([
         v-if="related?.length"
         aria-labelledby="related-title"
       >
-        <HomeSectionHeading
-          id="related-title"
-          title="También te puede interesar"
-        />
         <HomeProductRail
           :products="related"
           label="Productos relacionados"
+          title="También te puede interesar"
+          heading-id="related-title"
         />
       </section>
     </article>

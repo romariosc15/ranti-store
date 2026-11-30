@@ -46,7 +46,7 @@ const payments = ['Visa', 'Mastercard', 'Amex', 'Yape', 'Plin', 'Mercado Pago']
           :key="item.title"
           class="flex items-center gap-3"
         >
-          <span class="size-12 shrink-0 rounded-full bg-default flex items-center justify-center shadow-sm">
+          <span class="size-12 shrink-0 rounded-full bg-card flex items-center justify-center shadow-sm">
             <UIcon
               :name="item.icon"
               class="size-6 text-primary"
