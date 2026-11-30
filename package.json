@@ -15,7 +15,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:types": "supabase gen types typescript --linked > shared/types/database.ts",
-    "db:push": "supabase db push --include-seed"
+    "db:push": "supabase db push --remote --include-seed"
   },
   "dependencies": {
     "@nuxt/image": "^2.2.1",

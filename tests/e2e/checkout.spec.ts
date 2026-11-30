@@ -1,14 +1,15 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { gotoHydrated } from './helpers'
 
 // Requiere Supabase con los datos de supabase/seed.sql
 test.describe('flujo de compra', () => {
   test('agregar al carrito, completar checkout y ver la confirmación', async ({ page }) => {
-    await page.goto('/productos/wayra-anc')
-    await page.getByRole('button', { name: 'Agregar al carrito' }).click()
-    await expect(page.getByText('Agregado al carrito')).toBeVisible()
+    await gotoHydrated(page, '/productos/wayra-anc')
+    await page.getByRole('button', { name: 'Agregar al carrito', exact: true }).click()
+    await expect(page.getByText('Agregado al carrito').first()).toBeVisible()
 
-    await page.goto('/carrito')
+    await gotoHydrated(page, '/carrito')
     await expect(page.getByRole('link', { name: 'Wayra ANC' })).toBeVisible()
     await page.getByRole('link', { name: 'Continuar con la compra' }).click()
 
@@ -19,8 +20,8 @@ test.describe('flujo de compra', () => {
     await page.getByLabel('Correo').fill('e2e@ejemplo.pe')
     await page.getByLabel('Celular').fill('987654321')
     await page.getByLabel('Nombre completo').fill('Prueba Automática')
-    await page.getByLabel('DNI').fill('12345678')
-    await page.getByRole('button', { name: 'Departamento' }).click()
+    await page.getByRole('textbox', { name: /^DNI/ }).fill('12345678')
+    await page.getByRole('combobox', { name: 'Departamento' }).click()
     await page.getByRole('option', { name: 'Arequipa' }).click()
     await page.getByLabel('Provincia').fill('Arequipa')
     await page.getByLabel('Distrito').fill('Yanahuara')
@@ -35,9 +36,10 @@ test.describe('flujo de compra', () => {
   })
 
   test('muestra errores de validación sin enviar el pedido', async ({ page }) => {
-    await page.goto('/productos/inti-keys')
-    await page.getByRole('button', { name: 'Agregar al carrito' }).click()
-    await page.goto('/checkout')
+    await gotoHydrated(page, '/productos/inti-keys')
+    await page.getByRole('button', { name: 'Agregar al carrito', exact: true }).click()
+    await expect(page.getByText('Agregado al carrito').first()).toBeVisible()
+    await gotoHydrated(page, '/checkout')
 
     await page.getByRole('button', { name: 'Confirmar pedido' }).click()
     await expect(page.getByText('Ingresa un correo válido')).toBeVisible()
