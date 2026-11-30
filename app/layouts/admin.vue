@@ -5,6 +5,8 @@ const { isReadOnly } = useStaff()
 const links = [
   { label: 'Dashboard', icon: 'i-lucide-chart-line', to: '/admin' },
   { label: 'Productos', icon: 'i-lucide-package', to: '/admin/productos' },
+  { label: 'Mensajes', icon: 'i-lucide-inbox', to: '/admin/mensajes' },
+  { label: 'Reclamos', icon: 'i-lucide-book-open-text', to: '/admin/reclamos' },
   { label: 'Ver tienda', icon: 'i-lucide-store', to: '/' },
 ]
 

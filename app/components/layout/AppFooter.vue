@@ -20,6 +20,15 @@ const columns = computed(() => [
       { label: 'Todos los productos', to: '/productos' },
       { label: 'Ofertas', to: '/productos?ofertas=1' },
       { label: 'Carrito', to: '/carrito' },
+      { label: 'Nosotros', to: '/nosotros' },
+    ],
+  },
+  {
+    title: 'Ayuda',
+    links: [
+      { label: 'Contacto', to: '/contacto' },
+      { label: 'Preguntas frecuentes', to: '/preguntas-frecuentes' },
+      { label: 'Libro de Reclamaciones', to: '/libro-de-reclamaciones' },
     ],
   },
   {
@@ -61,7 +70,7 @@ const payments = ['Visa', 'Mastercard', 'Amex', 'Yape', 'Plin', 'Mercado Pago']
       </ul>
     </section>
 
-    <div class="container-ranti grid gap-10 py-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <div class="container-ranti grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
       <div class="space-y-4">
         <RantiLogo />
         <p class="text-sm text-muted max-w-xs">
@@ -81,6 +90,20 @@ const payments = ['Visa', 'Mastercard', 'Amex', 'Yape', 'Plin', 'Mercado Pago']
           />
           Escríbenos por WhatsApp
         </a>
+        <NuxtLink
+          to="/libro-de-reclamaciones"
+          class="flex w-fit items-center gap-3 rounded-xl border border-default bg-card px-4 py-3 hover:border-primary/40"
+        >
+          <UIcon
+            name="i-lucide-book-open-text"
+            class="size-7 text-primary"
+            aria-hidden="true"
+          />
+          <span class="leading-tight">
+            <span class="block text-sm font-bold">Libro de Reclamaciones</span>
+            <span class="block text-xs text-muted">Registra tu reclamo o queja</span>
+          </span>
+        </NuxtLink>
       </div>
 
       <nav

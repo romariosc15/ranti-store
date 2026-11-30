@@ -91,6 +91,79 @@ export type Database = {
         Update: Partial<Database['public']['Tables']['banners']['Insert']>
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          id: number
+          name: string
+          email: string
+          phone: string | null
+          subject: 'ventas' | 'pedido' | 'garantia' | 'otro'
+          message: string
+          status: 'nuevo' | 'leido' | 'respondido'
+          created_at: string
+        }
+        Insert: {
+          name: string
+          email: string
+          phone?: string | null
+          subject: 'ventas' | 'pedido' | 'garantia' | 'otro'
+          message: string
+        }
+        Update: { status?: 'nuevo' | 'leido' | 'respondido' }
+        Relationships: []
+      }
+      complaints: {
+        Row: {
+          id: number
+          code: string
+          consumer_name: string
+          document_type: 'DNI' | 'CE' | 'PASAPORTE' | 'RUC'
+          document_number: string
+          address: string
+          phone: string | null
+          email: string
+          guardian_name: string | null
+          item_type: 'producto' | 'servicio'
+          item_description: string
+          order_reference: string | null
+          claimed_amount_cents: number | null
+          claim_type: 'reclamo' | 'queja'
+          detail: string
+          consumer_request: string
+          status: 'recibido' | 'en_revision' | 'respondido'
+          provider_response: string | null
+          responded_at: string | null
+          created_at: string
+        }
+        Insert: {
+          consumer_name: string
+          document_type: 'DNI' | 'CE' | 'PASAPORTE' | 'RUC'
+          document_number: string
+          address: string
+          phone?: string | null
+          email: string
+          guardian_name?: string | null
+          item_type: 'producto' | 'servicio'
+          item_description: string
+          order_reference?: string | null
+          claimed_amount_cents?: number | null
+          claim_type: 'reclamo' | 'queja'
+          detail: string
+          consumer_request: string
+        }
+        Update: {
+          status?: 'recibido' | 'en_revision' | 'respondido'
+          provider_response?: string | null
+          responded_at?: string | null
+        }
+        Relationships: []
+      }
+      faqs: {
+        Row: { id: number, category: string, question: string, answer: string, sort_order: number, is_published: boolean }
+        Insert: { category: string, question: string, answer: string, sort_order?: number, is_published?: boolean }
+        Update: { category?: string, question?: string, answer?: string, sort_order?: number, is_published?: boolean }
+        Relationships: []
+      }
       newsletter_subscribers: {
         Row: { id: number, email: string, created_at: string }
         Insert: { email: string }
