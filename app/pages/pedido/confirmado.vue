@@ -18,7 +18,7 @@ const shortId = computed(() => order.value?.orderId.slice(0, 8).toUpperCase())
 </script>
 
 <template>
-  <div class="mx-auto max-w-lg text-center space-y-6 py-8">
+  <div class="container-ranti mx-auto max-w-lg text-center space-y-6 py-12">
     <UIcon
       name="i-lucide-circle-check"
       class="size-16 text-success"

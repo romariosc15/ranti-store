@@ -105,3 +105,31 @@ insert into public.order_items (order_id, product_id, product_name, unit_price_c
 select i.id, p.product_id, p.name, p.price_cents, p.qty
 from inserted i
 join picked p on p.created_at = i.created_at;
+
+-- Imágenes (bucket público "media" de Supabase Storage; fotos libres de Unsplash)
+update public.categories set image_url = 'categories/' || slug || '.webp';
+
+update public.products set images = case slug
+  when 'andes-pro-14' then '{products/andes-pro-14-1.webp,products/andes-pro-14-2.webp}'
+  when 'andes-gamer-16' then '{products/andes-gamer-16-1.webp}'
+  when 'kallpa-x5' then '{products/kallpa-x5-1.webp,products/kallpa-x5-2.webp}'
+  when 'kallpa-lite' then '{products/kallpa-lite-1.webp}'
+  when 'wayra-anc' then '{products/wayra-anc-1.webp,products/wayra-anc-2.webp}'
+  when 'wayra-go' then '{products/wayra-go-1.webp}'
+  when 'inti-keys' then '{products/inti-keys-1.webp}'
+  when 'inti-charge-65' then '{products/inti-charge-65w-1.webp}'
+  else images
+end::text[];
+
+update public.banners set
+  placement = 'hero', eyebrow = 'Hasta 20% dscto.',
+  image_url = 'banners/cyber-ranti.webp', image_alt = 'Persona jugando en una laptop gamer'
+where title = 'Cyber Ranti';
+
+update public.banners set
+  placement = 'promo', eyebrow = 'Nuevo',
+  image_url = 'banners/yape.webp', image_alt = 'Mano sosteniendo un celular'
+where title = 'Paga con Yape';
+
+insert into public.banners (title, subtitle, eyebrow, link, placement, is_active, sort_order) values
+  ('Envío gratis desde S/ 500', 'A todo el Perú, en 24 a 72 horas', 'Envíos', '/productos', 'promo', true, 3);

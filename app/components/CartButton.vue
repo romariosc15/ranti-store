@@ -5,22 +5,39 @@ const cart = useCartStore()
 </script>
 
 <template>
-  <!-- El carrito vive en localStorage: el contador solo se muestra en el navegador -->
-  <UButton
+  <!-- El carrito vive en localStorage: contador y total solo se muestran en el navegador -->
+  <NuxtLink
     to="/carrito"
-    variant="ghost"
-    color="neutral"
-    icon="i-lucide-shopping-cart"
-    class="relative"
+    class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-elevated"
   >
-    <span class="sr-only">Carrito</span>
+    <span class="relative">
+      <UIcon
+        name="i-lucide-shopping-cart"
+        class="size-6 text-highlighted"
+        aria-hidden="true"
+      />
+      <ClientOnly>
+        <span
+          v-if="cart.count > 0"
+          class="absolute -top-2 -right-2 min-w-5 h-5 px-1 rounded-full bg-deal text-white text-xs font-bold flex items-center justify-center"
+          aria-hidden="true"
+        >
+          {{ cart.count }}
+        </span>
+      </ClientOnly>
+    </span>
+    <span class="hidden sm:block leading-tight text-left">
+      <span class="block text-xs text-muted">Carrito</span>
+      <ClientOnly>
+        <span class="block text-sm font-bold text-highlighted">{{ formatPEN(cart.subtotalCents) }}</span>
+        <template #fallback>
+          <span class="block text-sm font-bold text-highlighted">{{ formatPEN(0) }}</span>
+        </template>
+      </ClientOnly>
+    </span>
+    <span class="sr-only sm:hidden">Carrito</span>
     <ClientOnly>
-      <span
-        v-if="cart.count > 0"
-        class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-primary text-inverted text-xs font-bold flex items-center justify-center"
-      >
-        {{ cart.count }}<span class="sr-only"> productos</span>
-      </span>
+      <span class="sr-only">, {{ cart.count }} productos</span>
     </ClientOnly>
-  </UButton>
+  </NuxtLink>
 </template>

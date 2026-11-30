@@ -65,214 +65,216 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutData>) {
 </script>
 
 <template>
-  <div class="space-y-6">
-    <h1 class="text-2xl font-bold">
-      Finalizar compra
-    </h1>
-
-    <ClientOnly>
-      <div
-        v-if="cart.isEmpty"
-        class="space-y-4"
-      >
-        <p class="text-muted">
-          Tu carrito está vacío.
-        </p>
-        <UButton
-          to="/productos"
-          label="Ver productos"
-        />
-      </div>
-
-      <UForm
-        v-else
-        :schema="checkoutSchema"
-        :state="formData"
-        class="grid lg:grid-cols-[1fr_360px] gap-8 items-start"
-        @submit="onSubmit"
-      >
-        <div class="space-y-8">
-          <fieldset class="space-y-4">
-            <legend class="font-semibold text-lg mb-2">
-              Datos de contacto
-            </legend>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <UFormField
-                label="Correo"
-                name="email"
-                required
-              >
-                <UInput
-                  v-model="state.email"
-                  type="email"
-                  autocomplete="email"
-                  class="w-full"
-                />
-              </UFormField>
-              <UFormField
-                label="Celular"
-                name="phone"
-                required
-                hint="9 dígitos"
-              >
-                <UInput
-                  v-model="state.phone"
-                  type="tel"
-                  inputmode="numeric"
-                  autocomplete="tel-national"
-                  maxlength="9"
-                  class="w-full"
-                />
-              </UFormField>
-              <UFormField
-                label="Nombre completo"
-                name="fullName"
-                required
-                class="sm:col-span-2"
-              >
-                <UInput
-                  v-model="state.fullName"
-                  autocomplete="name"
-                  class="w-full"
-                />
-              </UFormField>
-            </div>
-          </fieldset>
-
-          <fieldset class="space-y-4">
-            <legend class="font-semibold text-lg mb-2">
-              Comprobante
-            </legend>
-            <URadioGroup
-              v-model="state.documentType"
-              :items="documentOptions"
-              orientation="horizontal"
-              legend="Tipo de comprobante"
-            />
-            <div class="grid sm:grid-cols-2 gap-4">
-              <UFormField
-                :label="isFactura ? 'RUC' : 'DNI'"
-                name="documentNumber"
-                required
-              >
-                <UInput
-                  v-model="state.documentNumber"
-                  inputmode="numeric"
-                  :maxlength="isFactura ? 11 : 8"
-                  class="w-full"
-                />
-              </UFormField>
-              <UFormField
-                v-if="isFactura"
-                label="Razón social"
-                name="businessName"
-                required
-              >
-                <UInput
-                  v-model="state.businessName"
-                  autocomplete="organization"
-                  class="w-full"
-                />
-              </UFormField>
-            </div>
-          </fieldset>
-
-          <fieldset class="space-y-4">
-            <legend class="font-semibold text-lg mb-2">
-              Dirección de envío
-            </legend>
-            <div class="grid sm:grid-cols-3 gap-4">
-              <UFormField
-                label="Departamento"
-                name="departamento"
-                required
-              >
-                <USelect
-                  v-model="state.departamento"
-                  :items="[...DEPARTAMENTOS]"
-                  placeholder="Elige"
-                  autocomplete="address-level1"
-                  class="w-full"
-                />
-              </UFormField>
-              <UFormField
-                label="Provincia"
-                name="provincia"
-                required
-              >
-                <UInput
-                  v-model="state.provincia"
-                  autocomplete="address-level2"
-                  class="w-full"
-                />
-              </UFormField>
-              <UFormField
-                label="Distrito"
-                name="distrito"
-                required
-              >
-                <UInput
-                  v-model="state.distrito"
-                  autocomplete="address-level3"
-                  class="w-full"
-                />
-              </UFormField>
-              <UFormField
-                label="Dirección"
-                name="direccion"
-                required
-                class="sm:col-span-2"
-              >
-                <UInput
-                  v-model="state.direccion"
-                  autocomplete="street-address"
-                  placeholder="Av., calle, número, dpto."
-                  class="w-full"
-                />
-              </UFormField>
-              <UFormField
-                label="Referencia"
-                name="referencia"
-              >
-                <UInput
-                  v-model="state.referencia"
-                  class="w-full"
-                />
-              </UFormField>
-            </div>
-          </fieldset>
+  <div>
+    <PageHeader
+      title="Finalizar compra"
+      :breadcrumbs="[{ label: 'Inicio', to: '/' }, { label: 'Carrito', to: '/carrito' }, { label: 'Checkout' }]"
+    />
+    <div class="container-ranti py-8">
+      <ClientOnly>
+        <div
+          v-if="cart.isEmpty"
+          class="space-y-4"
+        >
+          <p class="text-muted">
+            Tu carrito está vacío.
+          </p>
+          <UButton
+            to="/productos"
+            label="Ver productos"
+          />
         </div>
 
-        <OrderSummary
-          :subtotal-cents="cart.subtotalCents"
-          :shipping-cents="shipping"
+        <UForm
+          v-else
+          :schema="checkoutSchema"
+          :state="formData"
+          class="grid lg:grid-cols-[1fr_360px] gap-8 items-start"
+          @submit="onSubmit"
         >
-          <ul
-            class="text-sm space-y-1 border-t border-default pt-3"
-            aria-label="Productos"
+          <div class="space-y-8">
+            <fieldset class="space-y-4">
+              <legend class="font-semibold text-lg mb-2">
+                Datos de contacto
+              </legend>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <UFormField
+                  label="Correo"
+                  name="email"
+                  required
+                >
+                  <UInput
+                    v-model="state.email"
+                    type="email"
+                    autocomplete="email"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  label="Celular"
+                  name="phone"
+                  required
+                  hint="9 dígitos"
+                >
+                  <UInput
+                    v-model="state.phone"
+                    type="tel"
+                    inputmode="numeric"
+                    autocomplete="tel-national"
+                    maxlength="9"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  label="Nombre completo"
+                  name="fullName"
+                  required
+                  class="sm:col-span-2"
+                >
+                  <UInput
+                    v-model="state.fullName"
+                    autocomplete="name"
+                    class="w-full"
+                  />
+                </UFormField>
+              </div>
+            </fieldset>
+
+            <fieldset class="space-y-4">
+              <legend class="font-semibold text-lg mb-2">
+                Comprobante
+              </legend>
+              <URadioGroup
+                v-model="state.documentType"
+                :items="documentOptions"
+                orientation="horizontal"
+                legend="Tipo de comprobante"
+              />
+              <div class="grid sm:grid-cols-2 gap-4">
+                <UFormField
+                  :label="isFactura ? 'RUC' : 'DNI'"
+                  name="documentNumber"
+                  required
+                >
+                  <UInput
+                    v-model="state.documentNumber"
+                    inputmode="numeric"
+                    :maxlength="isFactura ? 11 : 8"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  v-if="isFactura"
+                  label="Razón social"
+                  name="businessName"
+                  required
+                >
+                  <UInput
+                    v-model="state.businessName"
+                    autocomplete="organization"
+                    class="w-full"
+                  />
+                </UFormField>
+              </div>
+            </fieldset>
+
+            <fieldset class="space-y-4">
+              <legend class="font-semibold text-lg mb-2">
+                Dirección de envío
+              </legend>
+              <div class="grid sm:grid-cols-3 gap-4">
+                <UFormField
+                  label="Departamento"
+                  name="departamento"
+                  required
+                >
+                  <USelect
+                    v-model="state.departamento"
+                    :items="[...DEPARTAMENTOS]"
+                    placeholder="Elige"
+                    autocomplete="address-level1"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  label="Provincia"
+                  name="provincia"
+                  required
+                >
+                  <UInput
+                    v-model="state.provincia"
+                    autocomplete="address-level2"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  label="Distrito"
+                  name="distrito"
+                  required
+                >
+                  <UInput
+                    v-model="state.distrito"
+                    autocomplete="address-level3"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  label="Dirección"
+                  name="direccion"
+                  required
+                  class="sm:col-span-2"
+                >
+                  <UInput
+                    v-model="state.direccion"
+                    autocomplete="street-address"
+                    placeholder="Av., calle, número, dpto."
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  label="Referencia"
+                  name="referencia"
+                >
+                  <UInput
+                    v-model="state.referencia"
+                    class="w-full"
+                  />
+                </UFormField>
+              </div>
+            </fieldset>
+          </div>
+
+          <OrderSummary
+            :subtotal-cents="cart.subtotalCents"
+            :shipping-cents="shipping"
           >
-            <li
-              v-for="item in cart.items"
-              :key="item.productId"
-              class="flex justify-between gap-2"
+            <ul
+              class="text-sm space-y-1 border-t border-default pt-3"
+              aria-label="Productos"
             >
-              <span>{{ item.quantity }} × {{ item.name }}</span>
-              <span>{{ formatPEN(item.priceCents * item.quantity) }}</span>
-            </li>
-          </ul>
-          <UButton
-            type="submit"
-            block
-            size="lg"
-            :loading="submitting"
-            label="Confirmar pedido"
-            icon="i-lucide-lock"
-          />
-          <p class="text-xs text-muted">
-            En el siguiente paso podrás pagar con tarjeta, Yape o Mercado Pago (próximamente).
-          </p>
-        </OrderSummary>
-      </UForm>
-    </ClientOnly>
+              <li
+                v-for="item in cart.items"
+                :key="item.productId"
+                class="flex justify-between gap-2"
+              >
+                <span>{{ item.quantity }} × {{ item.name }}</span>
+                <span>{{ formatPEN(item.priceCents * item.quantity) }}</span>
+              </li>
+            </ul>
+            <UButton
+              type="submit"
+              block
+              size="lg"
+              :loading="submitting"
+              label="Confirmar pedido"
+              icon="i-lucide-lock"
+            />
+            <p class="text-xs text-muted">
+              En el siguiente paso podrás pagar con tarjeta, Yape o Mercado Pago (próximamente).
+            </p>
+          </OrderSummary>
+        </UForm>
+      </ClientOnly>
+    </div>
   </div>
 </template>

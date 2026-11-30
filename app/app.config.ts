@@ -1,8 +1,13 @@
 export default defineAppConfig({
   ui: {
     colors: {
-      primary: 'emerald',
+      primary: 'blue',
       neutral: 'slate',
+    },
+    button: {
+      slots: {
+        base: 'font-semibold',
+      },
     },
   },
 })

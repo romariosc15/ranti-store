@@ -17,9 +17,9 @@ export type Database = {
         Relationships: []
       }
       categories: {
-        Row: { id: number, slug: string, name: string, description: string | null, sort_order: number }
-        Insert: { slug: string, name: string, description?: string | null, sort_order?: number }
-        Update: { slug?: string, name?: string, description?: string | null, sort_order?: number }
+        Row: { id: number, slug: string, name: string, description: string | null, sort_order: number, image_url: string | null }
+        Insert: { slug: string, name: string, description?: string | null, sort_order?: number, image_url?: string | null }
+        Update: { slug?: string, name?: string, description?: string | null, sort_order?: number, image_url?: string | null }
         Relationships: []
       }
       brands: {
@@ -74,6 +74,8 @@ export type Database = {
           link: string | null
           is_active: boolean
           sort_order: number
+          placement: 'hero' | 'promo'
+          eyebrow: string | null
         }
         Insert: {
           title: string
@@ -83,8 +85,16 @@ export type Database = {
           link?: string | null
           is_active?: boolean
           sort_order?: number
+          placement?: 'hero' | 'promo'
+          eyebrow?: string | null
         }
         Update: Partial<Database['public']['Tables']['banners']['Insert']>
+        Relationships: []
+      }
+      newsletter_subscribers: {
+        Row: { id: number, email: string, created_at: string }
+        Insert: { email: string }
+        Update: never
         Relationships: []
       }
       orders: {

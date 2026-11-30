@@ -15,6 +15,14 @@ export default defineNuxtConfig({
 
   // En producción la caché SWR vive en Cloudflare KV (binding CACHE en wrangler.jsonc)
   $production: {
+    // Catálogo servido desde caché y regenerado en segundo plano (si Supabase
+    // falla, se sigue mostrando la última versión guardada). Solo en producción:
+    // en desarrollo serviría HTML viejo que no coincide con el código nuevo.
+    routeRules: {
+      '/': { swr: 600 },
+      '/productos': { swr: 600 },
+      '/productos/**': { swr: 600 },
+    },
     nitro: {
       storage: {
         cache: { driver: 'cloudflare-kv-binding', binding: 'CACHE' },
@@ -27,7 +35,7 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'es-PE' },
       titleTemplate: '%s · Ranti Store',
-      meta: [{ name: 'theme-color', content: '#0f172a' }],
+      meta: [{ name: 'theme-color', content: '#2563eb' }],
     },
   },
 
@@ -41,20 +49,23 @@ export default defineNuxtConfig({
     defaultLocale: 'es-PE',
   },
 
+  // La tienda se diseñó en modo claro (estilo Lumera); el oscuro sigue disponible
+  colorMode: {
+    preference: 'light',
+  },
+
   runtimeConfig: {
     public: {
       // Cuenta de demostración (rol demo_admin, solo lectura) mostrada en /login
       demoEmail: '',
       demoPassword: '',
+      // Contacto mostrado en el header, footer y botón flotante (vacío = se oculta)
+      whatsappNumber: '', // formato internacional sin "+", p. ej. 51987654321
+      contactPhone: '',
     },
   },
 
   routeRules: {
-    // Catálogo: servido desde caché y regenerado en segundo plano (si Supabase
-    // falla, se sigue mostrando la última versión guardada)
-    '/': { swr: 600 },
-    '/productos': { swr: 600 },
-    '/productos/**': { swr: 600 },
     '/admin/**': { ssr: false, robots: false },
     '/cuenta/**': { ssr: false, robots: false },
   },

@@ -1,76 +1,220 @@
 <script setup lang="ts">
-import { listActiveBanners, listProducts } from '~/services/catalog'
+import { listActiveBanners, listBrands, listProducts } from '~/services/catalog'
 
 const client = useSupabaseClient()
+const media = useMediaUrl()
+// Sin await: el header ya cargó las categorías (misma clave, mismo payload)
+const { data: categories } = useCategories()
 
-const { data, error } = await useAsyncData('home', async () => {
-  const [banners, featured] = await Promise.all([
+const { data, error } = await useAsyncData('home-page', async () => {
+  const [banners, products, brands] = await Promise.all([
     listActiveBanners(client),
-    listProducts(client, { limit: 8 }),
+    listProducts(client, { limit: 40 }),
+    listBrands(client),
   ])
-  return { banners, featured }
+  return { banners, products, brands }
 })
 
 // Responder 503 (en vez de una página vacía) evita que la caché SWR guarde una
 // portada sin datos: si Supabase falla, se sigue sirviendo la última versión buena.
 throwIfUnavailable(error)
 
+const heroBanners = computed(() => data.value?.banners.filter(b => b.placement === 'hero') ?? [])
+const promoBanners = computed(() => data.value?.banners.filter(b => b.placement === 'promo').slice(0, 2) ?? [])
+const products = computed(() => data.value?.products ?? [])
+const deals = computed(() => products.value.filter(p => discountPercent(p.price_cents, p.compare_at_cents) > 0))
+
+// Pestañas por categoría (solo las que tienen productos)
+const tabs = computed(() => categories.value
+  .filter(c => products.value.some(p => p.category?.slug === c.slug))
+  .map(c => ({ label: c.name, value: c.slug })))
+const activeTab = ref<string | number>()
+const tabProducts = computed(() => {
+  const slug = activeTab.value ?? tabs.value[0]?.value
+  return products.value.filter(p => p.category?.slug === slug)
+})
+
 useSeoMeta({
   title: 'Tecnología en Perú',
-  description: 'Laptops, celulares, audio y accesorios con envío a todo el Perú. Paga con tarjeta, Yape o Mercado Pago.',
+  description: 'Laptops, celulares, audio y accesorios con envío a todo el Perú. Paga con tarjeta, Yape o Plin.',
 })
 
 useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
 </script>
 
 <template>
-  <div class="space-y-12">
+  <div class="space-y-14 pt-6">
+    <!-- Hero + promociones -->
     <section
-      aria-labelledby="hero-title"
-      class="rounded-xl bg-elevated px-6 py-12 md:px-12"
+      class="container-ranti space-y-4"
+      aria-label="Promociones"
     >
+      <HomeHeroBanner
+        v-if="heroBanners.length"
+        :banners="heroBanners"
+      />
       <h1
-        id="hero-title"
-        class="text-3xl md:text-5xl font-bold max-w-2xl"
+        v-else
+        class="text-4xl font-extrabold"
       >
-        {{ data?.banners[0]?.title ?? 'Tecnología que te acompaña' }}
+        Tecnología que te acompaña
       </h1>
-      <p class="mt-4 text-lg text-muted max-w-xl">
-        {{ data?.banners[0]?.subtitle ?? 'Laptops, celulares y accesorios con envío a todo el Perú.' }}
-      </p>
-      <UButton
-        :to="data?.banners[0]?.link ?? '/productos'"
-        size="lg"
-        class="mt-6"
-        label="Ver productos"
-        trailing-icon="i-lucide-arrow-right"
+
+      <div class="grid gap-4 md:grid-cols-3">
+        <HomePromoCard
+          v-for="(banner, i) in promoBanners"
+          :key="banner.id"
+          :banner="banner"
+          :variant="i === 0 ? 'cyan' : 'blue'"
+        />
+        <HomeNewsletterCard />
+      </div>
+    </section>
+
+    <!-- Categorías -->
+    <section
+      class="container-ranti"
+      aria-labelledby="cats-title"
+    >
+      <HomeSectionHeading
+        id="cats-title"
+        title="Compra por categoría"
+        :link="{ label: 'Ver todo', to: '/productos' }"
+      />
+      <ul class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <li
+          v-for="c in categories"
+          :key="c.id"
+        >
+          <NuxtLink
+            :to="`/productos?categoria=${c.slug}`"
+            class="group flex flex-col items-center gap-3 rounded-2xl bg-surface p-4 text-center transition hover:shadow-md hover:-translate-y-0.5"
+          >
+            <span class="size-28 md:size-36 overflow-hidden rounded-xl bg-default">
+              <img
+                v-if="c.image_url"
+                :src="media(c.image_url)"
+                alt=""
+                width="400"
+                height="400"
+                loading="lazy"
+                class="size-full object-cover transition duration-300 group-hover:scale-105"
+              >
+            </span>
+            <span class="font-semibold text-highlighted">{{ c.name }}</span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Ofertas de la semana -->
+    <section
+      v-if="deals.length"
+      class="bg-surface py-12"
+      aria-labelledby="deals-title"
+    >
+      <div class="container-ranti">
+        <HomeSectionHeading
+          id="deals-title"
+          title="Ofertas de la semana"
+          icon="i-lucide-flame"
+          :link="{ label: 'Ver todas', to: '/productos?ofertas=1' }"
+        >
+          <template #extra>
+            <HomeCountdown />
+          </template>
+        </HomeSectionHeading>
+        <HomeProductRail
+          :products="deals"
+          label="Ofertas de la semana"
+        />
+      </div>
+    </section>
+
+    <!-- Productos por categoría -->
+    <section
+      v-if="tabs.length"
+      class="container-ranti"
+      aria-labelledby="tabs-title"
+    >
+      <HomeSectionHeading
+        id="tabs-title"
+        title="Lo más buscado"
+        icon="i-lucide-sparkles"
+      />
+      <UTabs
+        v-model="activeTab"
+        :items="tabs"
+        :content="false"
+        color="primary"
+        variant="pill"
+        class="mb-6"
+        :ui="{ list: 'bg-surface w-full sm:w-auto', trigger: 'px-4' }"
+      />
+      <HomeProductRail
+        :key="String(activeTab)"
+        :products="tabProducts"
+        label="Productos de la categoría seleccionada"
       />
     </section>
 
-    <section aria-labelledby="featured-title">
-      <h2
-        id="featured-title"
-        class="text-2xl font-bold mb-6"
-      >
-        Destacados
-      </h2>
-      <ul
-        v-if="data?.featured.length"
-        class="grid grid-cols-2 md:grid-cols-4 gap-4"
-      >
-        <li
-          v-for="product in data.featured"
-          :key="product.id"
+    <!-- Marcas -->
+    <section
+      v-if="data?.brands?.length"
+      class="container-ranti"
+      aria-labelledby="brands-title"
+    >
+      <div class="flex items-center gap-4 mb-6">
+        <span class="flex-1 border-t border-default" />
+        <h2
+          id="brands-title"
+          class="text-xl font-bold text-highlighted"
         >
-          <ProductCard :product="product" />
+          Solo marcas originales
+        </h2>
+        <span class="flex-1 border-t border-default" />
+      </div>
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <li
+          v-for="b in data.brands"
+          :key="b.id"
+        >
+          <NuxtLink
+            :to="`/productos?marca=${b.slug}`"
+            class="flex h-20 items-center justify-center rounded-xl border border-default bg-default text-xl font-extrabold tracking-tight text-muted transition hover:text-primary hover:border-primary/40"
+          >
+            {{ b.name }}
+          </NuxtLink>
         </li>
       </ul>
-      <p
-        v-else
-        class="text-muted"
+    </section>
+
+    <!-- Más para ti -->
+    <section
+      v-if="products.length"
+      class="container-ranti"
+      aria-labelledby="more-title"
+    >
+      <HomeSectionHeading
+        id="more-title"
+        title="Más para ti"
+        :link="{ label: 'Ver catálogo', to: '/productos' }"
       >
-        Pronto tendremos productos disponibles.
-      </p>
+        <template #extra>
+          <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Precios bajos</span>
+        </template>
+      </HomeSectionHeading>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <li
+          v-for="p in products.slice(0, 8)"
+          :key="p.id"
+        >
+          <ProductCard
+            :product="p"
+            compact
+          />
+        </li>
+      </ul>
     </section>
   </div>
 </template>

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import ProductCard from '~/components/ProductCard.vue'
 import type { ProductSummary } from '~/services/catalog'
@@ -16,6 +17,9 @@ const product: ProductSummary = {
 }
 
 describe('ProductCard', () => {
+  // La tarjeta usa el store del carrito (botón "Agregar al carrito")
+  beforeEach(() => setActivePinia(createPinia()))
+
   it('muestra nombre, marca, precio y descuento', async () => {
     const wrapper = await mountSuspended(ProductCard, { props: { product } })
     const text = wrapper.text()

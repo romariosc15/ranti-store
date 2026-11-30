@@ -1,32 +1,56 @@
 <script setup lang="ts">
-import { listCategories, listProducts } from '~/services/catalog'
+import { listBrands, listProducts, SORT_OPTIONS, type SortKey } from '~/services/catalog'
 
 const client = useSupabaseClient()
 const route = useRoute()
+// Sin await: el header ya cargó las categorías (misma clave, mismo payload)
+const { data: categories } = useCategories()
 
-const category = computed(() => (typeof route.query.categoria === 'string' ? route.query.categoria : undefined))
-const search = computed(() => (typeof route.query.q === 'string' ? route.query.q : undefined))
+function queryString(key: string) {
+  const v = route.query[key]
+  return typeof v === 'string' && v ? v : undefined
+}
+
+const category = computed(() => queryString('categoria'))
+const brand = computed(() => queryString('marca'))
+const search = computed(() => queryString('q'))
+const onSale = computed(() => route.query.ofertas === '1')
+const sort = computed<SortKey>(() => {
+  const s = queryString('orden')
+  return s && s in SORT_OPTIONS ? (s as SortKey) : 'relevancia'
+})
 
 const { data, error } = await useAsyncData(
   'catalog',
   async () => {
-    const [categories, products] = await Promise.all([
-      listCategories(client),
-      listProducts(client, { category: category.value, search: search.value }),
+    const [brands, products] = await Promise.all([
+      listBrands(client),
+      listProducts(client, {
+        category: category.value,
+        brand: brand.value,
+        search: search.value,
+        onSale: onSale.value,
+        sort: sort.value,
+      }),
     ])
-    return { categories, products }
+    return { brands, products }
   },
-  { watch: [category, search] },
+  { watch: [category, brand, search, onSale, sort] },
 )
 
 throwIfUnavailable(error)
 
-const currentCategory = computed(() => data.value?.categories.find(c => c.slug === category.value))
-const heading = computed(() => currentCategory.value?.name ?? 'Todos los productos')
+const currentCategory = computed(() => categories.value.find(c => c.slug === category.value))
+const currentBrand = computed(() => data.value?.brands.find(b => b.slug === brand.value))
+const heading = computed(() => {
+  if (search.value) return `Resultados para “${search.value}”`
+  if (onSale.value) return 'Ofertas'
+  return currentCategory.value?.name ?? currentBrand.value?.name ?? 'Todos los productos'
+})
 
 useSeoMeta({
   title: () => heading.value,
-  description: () => currentCategory.value?.description ?? 'Catálogo completo de tecnología de Ranti Store.',
+  description: () => currentCategory.value?.description ?? 'Catálogo de tecnología de Ranti Store con envío a todo el Perú.',
 })
 
 useSchemaOrg([
@@ -39,97 +63,206 @@ useSchemaOrg([
   }),
 ])
 
-const searchText = ref(search.value ?? '')
-function submitSearch() {
-  navigateTo({ query: { ...route.query, q: searchText.value || undefined } })
+// Cambiar un filtro conserva los demás
+function setFilter(key: string, value: string | undefined) {
+  navigateTo({ query: { ...route.query, [key]: value || undefined } })
 }
+
+const sortItems = Object.entries(SORT_OPTIONS).map(([value, o]) => ({ label: o.label, value }))
+const sortModel = computed({
+  get: () => sort.value,
+  set: v => setFilter('orden', v === 'relevancia' ? undefined : v),
+})
+
+const activeFilters = computed(() => [
+  currentCategory.value && { key: 'categoria', label: currentCategory.value.name },
+  currentBrand.value && { key: 'marca', label: currentBrand.value.name },
+  onSale.value && { key: 'ofertas', label: 'En oferta' },
+  search.value && { key: 'q', label: `“${search.value}”` },
+].filter(Boolean) as { key: string, label: string }[])
+
+const filtersOpen = ref(false)
 </script>
 
 <template>
-  <div class="grid md:grid-cols-[220px_1fr] gap-8">
-    <aside aria-labelledby="filters-title">
-      <h2
-        id="filters-title"
-        class="font-semibold mb-3"
-      >
-        Categorías
-      </h2>
-      <ul class="space-y-1 text-sm">
-        <li>
-          <NuxtLink
-            to="/productos"
-            :aria-current="!category ? 'page' : undefined"
-            class="hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
-          >
-            Todas
-          </NuxtLink>
-        </li>
-        <li
-          v-for="c in data?.categories"
-          :key="c.id"
-        >
-          <NuxtLink
-            :to="{ query: { categoria: c.slug } }"
-            :aria-current="category === c.slug ? 'page' : undefined"
-            class="hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
-          >
-            {{ c.name }}
-          </NuxtLink>
-        </li>
-      </ul>
-    </aside>
+  <div>
+    <PageHeader
+      :title="heading"
+      :breadcrumbs="[
+        { label: 'Inicio', to: '/' },
+        { label: 'Productos', to: currentCategory || currentBrand || onSale || search ? '/productos' : undefined },
+        ...(heading !== 'Todos los productos' ? [{ label: heading }] : []),
+      ]"
+    />
 
-    <section aria-labelledby="catalog-title">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <h1
-          id="catalog-title"
-          class="text-2xl font-bold"
-        >
-          {{ heading }}
-        </h1>
-        <form
-          role="search"
-          class="flex gap-2"
-          @submit.prevent="submitSearch"
-        >
-          <UInput
-            v-model="searchText"
-            type="search"
-            placeholder="Buscar productos"
-            aria-label="Buscar productos"
-            icon="i-lucide-search"
+    <div class="container-ranti py-8 grid gap-8 lg:grid-cols-[260px_1fr]">
+      <!-- Filtros -->
+      <aside
+        aria-labelledby="filters-title"
+        class="lg:block"
+        :class="filtersOpen ? 'block' : 'hidden'"
+      >
+        <div class="rounded-2xl border border-default p-5 space-y-6 lg:sticky lg:top-4">
+          <h2
+            id="filters-title"
+            class="font-bold text-lg"
+          >
+            Filtros
+          </h2>
+
+          <fieldset>
+            <legend class="font-semibold mb-2">
+              Categoría
+            </legend>
+            <ul class="space-y-1 text-sm">
+              <li>
+                <button
+                  type="button"
+                  class="w-full rounded-md px-2 py-1.5 text-left hover:bg-elevated"
+                  :class="!category && 'bg-primary/10 font-semibold text-primary'"
+                  :aria-pressed="!category"
+                  @click="setFilter('categoria', undefined)"
+                >
+                  Todas
+                </button>
+              </li>
+              <li
+                v-for="c in categories"
+                :key="c.id"
+              >
+                <button
+                  type="button"
+                  class="w-full rounded-md px-2 py-1.5 text-left hover:bg-elevated"
+                  :class="category === c.slug && 'bg-primary/10 font-semibold text-primary'"
+                  :aria-pressed="category === c.slug"
+                  @click="setFilter('categoria', c.slug)"
+                >
+                  {{ c.name }}
+                </button>
+              </li>
+            </ul>
+          </fieldset>
+
+          <fieldset>
+            <legend class="font-semibold mb-2">
+              Marca
+            </legend>
+            <ul class="space-y-1 text-sm">
+              <li
+                v-for="b in data?.brands"
+                :key="b.id"
+              >
+                <button
+                  type="button"
+                  class="w-full rounded-md px-2 py-1.5 text-left hover:bg-elevated"
+                  :class="brand === b.slug && 'bg-primary/10 font-semibold text-primary'"
+                  :aria-pressed="brand === b.slug"
+                  @click="setFilter('marca', brand === b.slug ? undefined : b.slug)"
+                >
+                  {{ b.name }}
+                </button>
+              </li>
+            </ul>
+          </fieldset>
+
+          <USwitch
+            :model-value="onSale"
+            label="Solo ofertas"
+            @update:model-value="v => setFilter('ofertas', v ? '1' : undefined)"
           />
+        </div>
+      </aside>
+
+      <section aria-labelledby="results-title">
+        <h2
+          id="results-title"
+          class="sr-only"
+        >
+          Resultados
+        </h2>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <p
+            class="text-sm text-muted"
+            aria-live="polite"
+          >
+            {{ data?.products.length ?? 0 }} productos
+          </p>
+          <div class="flex items-center gap-2">
+            <UButton
+              class="lg:hidden"
+              variant="outline"
+              icon="i-lucide-sliders-horizontal"
+              :label="filtersOpen ? 'Ocultar filtros' : 'Filtros'"
+              :aria-expanded="filtersOpen"
+              @click="filtersOpen = !filtersOpen"
+            />
+            <USelect
+              v-model="sortModel"
+              :items="sortItems"
+              aria-label="Ordenar por"
+              class="w-56"
+            />
+          </div>
+        </div>
+
+        <ul
+          v-if="activeFilters.length"
+          class="flex flex-wrap gap-2 mb-4"
+          aria-label="Filtros activos"
+        >
+          <li
+            v-for="f in activeFilters"
+            :key="f.key"
+          >
+            <UButton
+              size="sm"
+              variant="soft"
+              trailing-icon="i-lucide-x"
+              :label="f.label"
+              :aria-label="`Quitar filtro ${f.label}`"
+              @click="setFilter(f.key, undefined)"
+            />
+          </li>
+          <li>
+            <UButton
+              size="sm"
+              variant="link"
+              color="neutral"
+              label="Limpiar todo"
+              to="/productos"
+            />
+          </li>
+        </ul>
+
+        <ul
+          v-if="data?.products.length"
+          class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"
+        >
+          <li
+            v-for="product in data.products"
+            :key="product.id"
+          >
+            <ProductCard :product="product" />
+          </li>
+        </ul>
+        <div
+          v-else
+          class="rounded-2xl bg-surface py-16 text-center space-y-3"
+        >
+          <UIcon
+            name="i-lucide-search-x"
+            class="size-12 text-dimmed"
+            aria-hidden="true"
+          />
+          <p class="font-semibold">
+            No encontramos productos con esos filtros
+          </p>
           <UButton
-            type="submit"
-            label="Buscar"
+            to="/productos"
+            label="Ver todo el catálogo"
           />
-        </form>
-      </div>
-
-      <p
-        class="text-sm text-muted mb-4"
-        aria-live="polite"
-      >
-        {{ data?.products.length ?? 0 }} productos
-      </p>
-
-      <ul
-        v-if="data?.products.length"
-        class="grid grid-cols-2 lg:grid-cols-3 gap-4"
-      >
-        <li
-          v-for="product in data.products"
-          :key="product.id"
-        >
-          <ProductCard :product="product" />
-        </li>
-      </ul>
-      <p
-        v-else
-        class="text-muted"
-      >
-        No encontramos productos con esos filtros.
-      </p>
-    </section>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
