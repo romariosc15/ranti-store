@@ -65,3 +65,26 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Tailwind v4 dejó de poner cursor de mano en los botones; lo restauramos
+   para todo lo que se puede pulsar (botones, enlaces con rol de botón,
+   pestañas, opciones de menús y selects de Nuxt UI) */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="combobox"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
