@@ -1,6 +1,35 @@
 # Ranti Store
 
-Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + Supabase** y desplegada en **Cloudflare Workers**. Proyecto de portafolio con panel de administración, analíticas, SEO, accesibilidad y pruebas.
+Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + Supabase** y desplegada en **Cloudflare Workers**. Proyecto de portafolio con catálogo, carrito, checkout peruano, panel de administración, analíticas, SEO, accesibilidad y pruebas automatizadas.
+
+### 🌐 Demo en vivo: **[ranti-store.romariosc15.workers.dev](https://ranti-store.romariosc15.workers.dev)**
+
+> **Panel de administración:** entra a [/login](https://ranti-store.romariosc15.workers.dev/login) y usa el botón **"Usar cuenta demo"**. La cuenta demo ve todo el panel en modo solo lectura.
+>
+> Los productos, marcas y datos de empresa son ficticios. Los pagos todavía no están integrados: los pedidos quedan registrados como pendientes.
+
+## Funcionalidades
+
+**Tienda**
+- Portada con carrusel, promociones, categorías, ofertas de la semana con cuenta regresiva (hora de Lima) y pestañas por categoría
+- Catálogo con filtros por categoría, marca y ofertas, orden por precio o nombre, y buscador
+- Ficha de producto con galería, especificaciones, ahorro, IGV desglosado y productos relacionados
+- Carrito persistente (sobrevive a recargas y se sincroniza entre pestañas)
+- Checkout peruano: boleta (DNI) o factura (RUC validado), envío por departamento (S/ 15 Lima y Callao, S/ 25 provincias, gratis desde S/ 500)
+- Pedidos creados en el servidor con precios de la base de datos y bloqueo de stock (función SQL `create_order`)
+- Contacto, Nosotros, Preguntas frecuentes y **Libro de Reclamaciones virtual** (obligatorio en Perú) con número correlativo
+- Newsletter, botón de WhatsApp y modo claro / oscuro
+
+**Panel de administración**
+- Dashboard de ventas: ingresos, pedidos, ticket promedio, clientes, ventas por día y productos más vendidos
+- Productos (publicar u ocultar), mensajes de contacto y reclamos con el plazo legal de 15 días hábiles calculado
+- Roles: `admin` (control total) y `demo_admin` (solo lectura)
+
+**Calidad**
+- SEO: SSR, sitemap con productos, `robots.txt`, datos estructurados (Product, Offer, Breadcrumb, FAQPage)
+- Accesibilidad WCAG 2.2 AA verificada con axe en cada página pública
+- Seguridad: políticas RLS en todas las tablas, claves secretas solo en el servidor y campos trampa contra bots
+- Rendimiento: caché SWR en Cloudflare KV (el catálogo responde en menos de medio segundo)
 
 ## Stack
 
@@ -8,40 +37,46 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 |---|---|
 | Frontend | Nuxt 4 (Vue 3, TypeScript estricto), SSR + caché SWR |
 | UI | Nuxt UI 4 (Reka UI) + Tailwind CSS 4 |
-| Backend | Supabase: Postgres, Auth, RLS, funciones SQL |
+| Estado | Pinia |
+| Backend | Supabase: Postgres, Auth, Storage, RLS y funciones SQL |
 | Hosting | Cloudflare Workers (static assets + KV para caché) |
-| SEO | `@nuxtjs/sitemap`, `@nuxtjs/robots`, `nuxt-schema-org` (Product, Offer, Breadcrumb) |
+| Validación | Zod (los mismos esquemas en formularios y servidor) |
+| SEO | `@nuxtjs/sitemap`, `@nuxtjs/robots`, `nuxt-schema-org` |
 | Calidad | ESLint (+ `vuejs-accessibility`), Vitest, Playwright + axe-core, GitHub Actions |
 
 ## Arquitectura
 
 ```
 app/
-  pages/          tienda (/, /productos, /productos/[slug]) y panel (/admin)
-  services/       única capa que habla con Supabase (catalog, analytics)
-  components/     componentes de la tienda
+  pages/          tienda, secciones informativas, checkout y panel (/admin)
+  components/     layout (header, footer), portada (home/) y componentes de la tienda
+  services/       única capa que habla con Supabase (catálogo, analíticas)
+  stores/         carrito (Pinia + localStorage)
   middleware/     staff: protege el panel (la seguridad real está en RLS)
+server/api/       checkout, contacto, reclamaciones, newsletter y sitemap
 shared/
+  schemas/        validación Zod compartida (checkout, contacto, reclamaciones)
   types/          tipos de la base de datos
-  utils/          dinero (PEN, IGV) y validaciones peruanas (DNI, RUC)
-server/api/       URLs dinámicas del sitemap
+  utils/          dinero (PEN, IGV), envíos, ofertas y validaciones peruanas (DNI, RUC)
 supabase/
-  migrations/     esquema, políticas RLS y funciones de analíticas
-  seed.sql        datos de demostración
+  migrations/     esquema, RLS, permisos y funciones (pedidos y analíticas)
+  seed.sql        datos de demostración (17 productos, pedidos, banners, preguntas frecuentes)
 tests/
   unit/  nuxt/    Vitest
-  e2e/            Playwright (SEO y accesibilidad WCAG 2.2 AA)
+  e2e/            Playwright: compra, formularios, SEO y accesibilidad (escritorio y móvil)
 ```
 
-**Roles** (`profiles.role`): `customer`, `admin` (control total) y `demo_admin` (ve el panel en solo lectura, pensado para mostrar la demo a clientes).
+**Resiliencia:** en producción el catálogo se sirve desde caché. Si Supabase falla, la página responde 503 y la caché sigue sirviendo la última versión buena.
 
-**Resiliencia:** el catálogo se sirve desde caché (`swr`). Si Supabase falla, la página responde 503 y la caché sigue sirviendo la última versión buena.
+**Imágenes:** se guardan en el bucket público `media` de Supabase Storage; la base de datos solo guarda la ruta relativa.
 
 ## Requisitos
 
 - Node.js **24.15 o superior** (ver `.nvmrc`)
 - pnpm
-- Una cuenta gratis en [Supabase](https://supabase.com) y en [Cloudflare](https://dash.cloudflare.com)
+- Cuentas gratis en [Supabase](https://supabase.com) y [Cloudflare](https://dash.cloudflare.com)
+
+> **Windows:** si PowerShell bloquea `pnpm` ("la ejecución de scripts está deshabilitada"), usa `pnpm.cmd` en su lugar.
 
 ## Puesta en marcha
 
@@ -53,16 +88,17 @@ cp .env.example .env        # completa las claves de Supabase
 ### 1. Base de datos (Supabase)
 
 1. Crea un proyecto en Supabase (región recomendada: São Paulo, la más cercana a Perú).
-2. Vincula y sube el esquema con los datos demo:
+2. Copia en `.env` la **Project URL** (sin `/rest/v1/` al final), la **Publishable key** y la **Secret key**.
+3. Vincula el proyecto y sube el esquema con los datos demo:
 
 ```bash
 pnpm exec supabase login
 pnpm exec supabase link --project-ref TU_PROJECT_REF
 pnpm db:push               # migraciones + seed.sql
-pnpm db:types              # regenera shared/types/database.ts
 ```
 
-3. Crea usuarios en *Authentication → Users* y asigna su rol en el *SQL Editor*:
+4. Crea el bucket público `media` en Storage y sube las imágenes con las rutas que usa `seed.sql` (`products/…`, `categories/…`, `banners/…`).
+5. Crea usuarios en *Authentication → Users* y asigna su rol en el *SQL Editor*:
 
 ```sql
 update public.profiles set role = 'admin'      where id = (select id from auth.users where email = 'tu@correo.com');
@@ -79,10 +115,17 @@ pnpm dev                   # http://localhost:3000
 
 ```bash
 pnpm exec wrangler login
-pnpm deploy                # build + wrangler deploy (crea el KV de caché la primera vez)
+pnpm build
+pnpm exec wrangler deploy --secrets-file secretos.json   # primera vez
 ```
 
-Luego, en *Workers → ranti-store → Settings → Variables*, agrega `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_PUBLIC_SITE_URL`, `NUXT_SUPABASE_SECRET_KEY` (como *secret*) y, si quieres, las credenciales demo.
+`secretos.json` contiene `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_SUPABASE_SECRET_KEY` y, si quieres el botón de la cuenta demo, `NUXT_PUBLIC_DEMO_EMAIL` y `NUXT_PUBLIC_DEMO_PASSWORD`. **No lo subas al repositorio** y bórralo después. Luego define la URL pública:
+
+```bash
+pnpm exec wrangler secret put NUXT_PUBLIC_SITE_URL
+```
+
+Los despliegues siguientes solo necesitan `pnpm deploy`: los secretos se conservan.
 
 ## Scripts
 
@@ -94,21 +137,29 @@ Luego, en *Workers → ranti-store → Settings → Variables*, agrega `NUXT_PUB
 | `pnpm lint` / `pnpm lint:fix` | ESLint (incluye reglas de accesibilidad) |
 | `pnpm typecheck` | Verificación de tipos |
 | `pnpm test` | Pruebas unitarias y de componentes (Vitest) |
-| `pnpm test:e2e` | Pruebas E2E, SEO y accesibilidad (Playwright + axe) |
-| `pnpm db:push` / `pnpm db:types` | Subir esquema a Supabase / regenerar tipos |
+| `pnpm test:e2e` | Pruebas E2E, SEO y accesibilidad (Playwright + axe). Con `E2E_BASE_URL` se ejecutan contra el sitio publicado |
+| `pnpm db:push` / `pnpm db:types` | Subir migraciones y datos a Supabase / regenerar tipos |
 
 ## CI (GitHub Actions)
 
-- **`ci.yml`:** lint, tipos, pruebas y build en cada PR. Las pruebas E2E se activan creando la variable de repositorio `E2E_ENABLED=true` y los secrets `NUXT_PUBLIC_SUPABASE_URL` y `NUXT_PUBLIC_SUPABASE_KEY`.
-- **`keep-alive.yml`:** consulta Supabase cada 3 días para que el plan gratis no pause la demo. GitHub desactiva las tareas programadas tras 60 días sin commits en el repositorio; si pasa, reactívala desde la pestaña *Actions*.
+- **`ci.yml`:** lint, tipos, pruebas unitarias y build en cada PR. Las pruebas E2E se activan con la variable de repositorio `E2E_ENABLED=true` y los secrets `NUXT_PUBLIC_SUPABASE_URL` y `NUXT_PUBLIC_SUPABASE_KEY`. Ojo: escriben pedidos y mensajes de prueba en la base de datos que usen.
+- **`keep-alive.yml`:** consulta Supabase cada 3 días para que el plan gratis no pause la demo. Necesita los mismos dos secrets. GitHub desactiva las tareas programadas tras 60 días sin actividad en el repositorio; si pasa, reactívala desde la pestaña *Actions*.
 
 ## Hoja de ruta
 
-- [x] Carrito (Pinia) y checkout con boleta/factura (DNI/RUC), envío por departamento
+- [x] Catálogo, ficha de producto, carrito y checkout con boleta/factura y envío por departamento
+- [x] Rediseño (modo claro y oscuro), fotos reales y 17 productos de ejemplo
+- [x] Contacto, Nosotros, Preguntas frecuentes y Libro de Reclamaciones virtual
+- [x] Despliegue en Cloudflare Workers
+- [ ] Pagos en modo prueba: Culqi o Izipay (tarjeta, Yape y Plin) y Mercado Pago
+- [ ] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
+- [ ] Correos transaccionales (confirmación de pedido y copia del reclamo)
+- [ ] Edición completa de productos, banners, preguntas frecuentes e imágenes en el panel
+- [ ] Comparador de productos y aviso de reposición de stock
 - [ ] Selector completo de ubigeo (provincias y distritos)
-- [ ] Pagos: Culqi o Izipay (tarjeta + Yape) y Mercado Pago, en modo prueba
-- [ ] Edición completa de productos, banners e imágenes en el panel
-- [ ] Búsqueda con filtros por especificaciones
-- [ ] Analíticas de comportamiento con PostHog (embudo de compra)
+- [ ] Analíticas de comportamiento con PostHog
 - [ ] Facturación electrónica en modo demo (Nubefact)
-- [ ] Reinicio nocturno de los datos demo
+
+## Créditos
+
+Fotos de productos, categorías y banners: [Unsplash](https://unsplash.com) (licencia Unsplash, uso comercial permitido). Las marcas Andes Tech, Kallpa, Wayra Audio e Inti Devices son ficticias.
