@@ -6,25 +6,25 @@ import {
 } from '../../shared/utils/shipping'
 
 describe('shippingCost', () => {
-  it('cobra tarifa de Lima y Callao', () => {
+  it('charges the Lima and Callao rate', () => {
     expect(shippingCost(10000, 'Lima')).toBe(SHIPPING_LIMA_CALLAO_CENTS)
     expect(shippingCost(10000, 'Callao')).toBe(SHIPPING_LIMA_CALLAO_CENTS)
   })
 
-  it('cobra tarifa de provincias en el resto del país', () => {
+  it('charges the provinces rate in the rest of the country', () => {
     expect(shippingCost(10000, 'Cusco')).toBe(SHIPPING_PROVINCIAS_CENTS)
   })
 
-  it('es gratis desde S/ 500, aunque no haya departamento', () => {
+  it('is free from S/ 500, even without a department', () => {
     expect(shippingCost(50000, 'Puno')).toBe(0)
     expect(shippingCost(50000, null)).toBe(0)
   })
 
-  it('devuelve null si falta el departamento y no aplica envío gratis', () => {
+  it('returns null when the department is missing and free shipping does not apply', () => {
     expect(shippingCost(10000, undefined)).toBeNull()
   })
 
-  it('un carrito vacío no paga envío', () => {
+  it('an empty cart pays no shipping', () => {
     expect(shippingCost(0, 'Lima')).toBe(0)
   })
 })

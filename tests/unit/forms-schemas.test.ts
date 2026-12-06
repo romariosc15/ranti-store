@@ -16,16 +16,16 @@ describe('contactSchema', () => {
     website: '',
   }
 
-  it('acepta un mensaje válido (celular opcional)', () => {
+  it('accepts a valid message (mobile number optional)', () => {
     expect(contactSchema.safeParse(valid).success).toBe(true)
   })
 
-  it('exige aceptar la privacidad y un mensaje con contenido', () => {
+  it('requires accepting the privacy notice and a meaningful message', () => {
     expect(paths(contactSchema.safeParse({ ...valid, acceptPrivacy: false, message: 'hola' })))
       .toEqual(expect.arrayContaining(['acceptPrivacy', 'message']))
   })
 
-  it('rechaza el campo trampa lleno (bots)', () => {
+  it('rejects a filled-in honeypot field (bots)', () => {
     expect(paths(contactSchema.safeParse({ ...valid, website: 'http://spam' }))).toContain('website')
   })
 })
@@ -47,22 +47,22 @@ describe('complaintSchema', () => {
     acceptTerms: true,
   }
 
-  it('acepta una hoja de reclamación válida', () => {
+  it('accepts a valid complaint sheet', () => {
     expect(complaintSchema.safeParse(valid).success).toBe(true)
   })
 
-  it('valida el DNI y el RUC según el tipo de documento', () => {
+  it('validates the DNI and RUC according to the document type', () => {
     expect(paths(complaintSchema.safeParse({ ...valid, documentNumber: '1234567' }))).toContain('documentNumber')
     expect(paths(complaintSchema.safeParse({ ...valid, documentType: 'RUC', documentNumber: '20100047219' }))).toContain('documentNumber')
     expect(complaintSchema.safeParse({ ...valid, documentType: 'RUC', documentNumber: '20100047218' }).success).toBe(true)
   })
 
-  it('exige apoderado si el consumidor es menor de edad', () => {
+  it('requires a guardian when the consumer is a minor', () => {
     expect(paths(complaintSchema.safeParse({ ...valid, isMinor: true }))).toContain('guardianName')
     expect(complaintSchema.safeParse({ ...valid, isMinor: true, guardianName: 'Rosa Mamani' }).success).toBe(true)
   })
 
-  it('exige detalle, pedido y la declaración de veracidad', () => {
+  it('requires details, a request and the truthfulness statement', () => {
     expect(paths(complaintSchema.safeParse({ ...valid, detail: 'corto', consumerRequest: '', acceptTerms: false })))
       .toEqual(expect.arrayContaining(['detail', 'consumerRequest', 'acceptTerms']))
   })

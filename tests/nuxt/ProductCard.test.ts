@@ -20,7 +20,7 @@ describe('ProductCard', () => {
   // The card uses the cart store ("Agregar al carrito" button)
   beforeEach(() => setActivePinia(createPinia()))
 
-  it('muestra nombre, marca, precio y descuento', async () => {
+  it('shows name, brand, price and discount', async () => {
     const wrapper = await mountSuspended(ProductCard, { props: { product } })
     const text = wrapper.text()
 
@@ -30,12 +30,12 @@ describe('ProductCard', () => {
     expect(text).toContain('-10%')
   })
 
-  it('enlaza a la ficha del producto', async () => {
+  it('links to the product page', async () => {
     const wrapper = await mountSuspended(ProductCard, { props: { product } })
     expect(wrapper.find('a').attributes('href')).toBe('/productos/andes-pro-14')
   })
 
-  it('indica cuando está agotado', async () => {
+  it('shows when it is sold out', async () => {
     const wrapper = await mountSuspended(ProductCard, { props: { product: { ...product, stock: 0 } } })
     expect(wrapper.text()).toContain('Agotado')
   })

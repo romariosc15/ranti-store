@@ -20,15 +20,15 @@ function errorPaths(input: unknown) {
 }
 
 describe('checkoutSchema', () => {
-  it('acepta una compra con boleta', () => {
+  it('accepts a purchase with a boleta', () => {
     expect(checkoutSchema.safeParse(valid).success).toBe(true)
   })
 
-  it('exige DNI válido para boleta', () => {
+  it('requires a valid DNI for a boleta', () => {
     expect(errorPaths({ ...valid, documentNumber: '123' })).toContain('documentNumber')
   })
 
-  it('exige RUC válido y razón social para factura', () => {
+  it('requires a valid RUC and business name for a factura', () => {
     expect(errorPaths({ ...valid, documentType: 'factura', documentNumber: '12345678' }))
       .toEqual(expect.arrayContaining(['documentNumber', 'businessName']))
 
@@ -40,22 +40,22 @@ describe('checkoutSchema', () => {
     }).success).toBe(true)
   })
 
-  it('valida celular peruano de 9 dígitos', () => {
+  it('validates a 9-digit Peruvian mobile number', () => {
     expect(errorPaths({ ...valid, phone: '12345678' })).toContain('phone')
   })
 
-  it('rechaza departamentos que no existen', () => {
+  it('rejects departments that do not exist', () => {
     expect(errorPaths({ ...valid, departamento: 'Narnia' })).toContain('departamento')
   })
 
-  it('rechaza carrito vacío, cantidades fuera de rango y productos repetidos', () => {
+  it('rejects an empty cart, out-of-range quantities and duplicate products', () => {
     expect(errorPaths({ ...valid, items: [] })).toContain('items')
     expect(errorPaths({ ...valid, items: [{ productId: 1, quantity: 11 }] })).toContain('items.0.quantity')
     expect(errorPaths({ ...valid, items: [{ productId: 1, quantity: 1 }, { productId: 1, quantity: 1 }] }))
       .toContain('items')
   })
 
-  it('ignora precios enviados por el navegador', () => {
+  it('ignores prices sent by the browser', () => {
     const result = checkoutSchema.parse({ ...valid, items: [{ productId: 1, quantity: 1, priceCents: 1 }] })
     expect(result.items[0]).toEqual({ productId: 1, quantity: 1 })
   })

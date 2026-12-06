@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:readonly": "playwright test --grep-invert @writes",
     "db:types": "supabase gen types typescript --linked > shared/types/database.ts",
     "db:push": "supabase db push --remote --include-seed"
   },

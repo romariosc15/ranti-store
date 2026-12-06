@@ -6,7 +6,7 @@ import { gotoHydrated } from './helpers'
 const pages = ['/', '/productos', '/login']
 
 for (const path of pages) {
-  test(`sin violaciones de accesibilidad en ${path}`, async ({ page }) => {
+  test(`has no accessibility violations on ${path}`, async ({ page }) => {
     await gotoHydrated(page, path)
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

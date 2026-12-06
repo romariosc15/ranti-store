@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './helpers'
 
 // Requires Supabase with the data from supabase/seed.sql
-test.describe('flujo de compra', () => {
-  test('agregar al carrito, completar checkout y ver la confirmación', async ({ page }) => {
+test.describe('purchase flow', () => {
+  test('adds to cart, completes checkout and shows the confirmation', { tag: '@writes' }, async ({ page }) => {
     await gotoHydrated(page, '/productos/wayra-anc')
     await page.getByRole('button', { name: 'Agregar al carrito', exact: true }).click()
     await expect(page.getByText('Agregado al carrito').first()).toBeVisible()
@@ -35,7 +35,7 @@ test.describe('flujo de compra', () => {
     await expect(page.getByRole('heading', { name: '¡Gracias por tu compra!' })).toBeVisible()
   })
 
-  test('muestra errores de validación sin enviar el pedido', async ({ page }) => {
+  test('shows validation errors without submitting the order', async ({ page }) => {
     await gotoHydrated(page, '/productos/inti-keys')
     await page.getByRole('button', { name: 'Agregar al carrito', exact: true }).click()
     await expect(page.getByText('Agregado al carrito').first()).toBeVisible()
