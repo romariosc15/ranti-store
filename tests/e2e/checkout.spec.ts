@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './helpers'
+import { E2E_EMAIL } from './test-data'
 
 // Requires Supabase with the data from supabase/seed.sql
 test.describe('purchase flow', () => {
@@ -17,7 +18,7 @@ test.describe('purchase flow', () => {
     const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
     expect(a11y.violations, JSON.stringify(a11y.violations, null, 2)).toEqual([])
 
-    await page.getByLabel('Correo').fill('e2e@ejemplo.pe')
+    await page.getByLabel('Correo').fill(E2E_EMAIL)
     await page.getByLabel('Celular').fill('987654321')
     await page.getByLabel('Nombre completo').fill('Prueba Automática')
     await page.getByRole('textbox', { name: /^DNI/ }).fill('12345678')

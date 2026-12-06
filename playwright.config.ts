@@ -18,6 +18,8 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
+  // Deletes the data created by the @writes tests once the run ends
+  globalTeardown: './tests/e2e/global-teardown.ts',
   // Without E2E_BASE_URL, start the dev server
   webServer: process.env.E2E_BASE_URL
     ? undefined
