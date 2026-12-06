@@ -6,7 +6,7 @@ const laptop = { productId: 1, slug: 'andes-pro-14', name: 'Andes Pro 14', price
 const mouse = { productId: 2, slug: 'inti-mouse', name: 'Inti Mouse', priceCents: 5000, stock: 50 }
 
 describe('clampQuantity', () => {
-  it('limita por stock y por el máximo de 10 unidades', () => {
+  it('limits by stock and by the 10-unit maximum', () => {
     expect(clampQuantity(5, 3)).toBe(3)
     expect(clampQuantity(25, 100)).toBe(10)
     expect(clampQuantity(-1, 5)).toBe(0)
@@ -19,7 +19,7 @@ describe('useCartStore', () => {
     localStorage.clear()
   })
 
-  it('agrega productos y calcula cantidad y subtotal', () => {
+  it('adds products and computes count and subtotal', () => {
     const cart = useCartStore()
     cart.add(laptop, 1)
     cart.add(mouse, 2)
@@ -28,7 +28,7 @@ describe('useCartStore', () => {
     expect(cart.subtotalCents).toBe(429900 + 2 * 5000)
   })
 
-  it('suma unidades del mismo producto sin superar el stock', () => {
+  it('adds units of the same product without exceeding the stock', () => {
     const cart = useCartStore()
     cart.add(laptop, 2)
     const final = cart.add(laptop, 5)
@@ -37,7 +37,7 @@ describe('useCartStore', () => {
     expect(cart.items).toHaveLength(1)
   })
 
-  it('quita el producto al poner cantidad 0', () => {
+  it('removes the product when the quantity is set to 0', () => {
     const cart = useCartStore()
     cart.add(mouse, 2)
     cart.setQuantity(mouse.productId, 0)
@@ -45,13 +45,13 @@ describe('useCartStore', () => {
     expect(cart.isEmpty).toBe(true)
   })
 
-  it('no agrega productos agotados', () => {
+  it('does not add sold-out products', () => {
     const cart = useCartStore()
     expect(cart.add({ ...laptop, stock: 0 })).toBe(0)
     expect(cart.isEmpty).toBe(true)
   })
 
-  it('guarda y restaura desde localStorage, descartando datos corruptos', () => {
+  it('saves to and restores from localStorage, discarding corrupt data', () => {
     const cart = useCartStore()
     cart.add(mouse, 2)
     cart.persist()

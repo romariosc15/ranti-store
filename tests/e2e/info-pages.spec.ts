@@ -6,14 +6,14 @@ import { gotoHydrated } from './helpers'
 const pages = ['/contacto', '/nosotros', '/preguntas-frecuentes', '/libro-de-reclamaciones']
 
 for (const path of pages) {
-  test(`sin violaciones de accesibilidad en ${path}`, async ({ page }) => {
+  test(`has no accessibility violations on ${path}`, async ({ page }) => {
     await gotoHydrated(page, path)
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([])
   })
 }
 
-test('las preguntas frecuentes se despliegan y tienen datos estructurados', async ({ page }) => {
+test('FAQs expand and expose structured data', async ({ page }) => {
   await gotoHydrated(page, '/preguntas-frecuentes')
   await page.getByRole('button', { name: '¿Hacen envíos a todo el Perú?' }).click()
   await expect(page.getByText('Enviamos a los 25 departamentos')).toBeVisible()
@@ -21,7 +21,7 @@ test('las preguntas frecuentes se despliegan y tienen datos estructurados', asyn
   expect(jsonLd.join(' ')).toMatch(/"@type":\s*"Question"/)
 })
 
-test('el formulario de contacto valida y envía el mensaje', async ({ page }) => {
+test('contact form validates and sends the message', { tag: '@writes' }, async ({ page }) => {
   await gotoHydrated(page, '/contacto')
   await page.getByRole('button', { name: 'Enviar mensaje' }).click()
   await expect(page.getByText('Ingresa tu nombre')).toBeVisible()
@@ -39,7 +39,7 @@ test('el formulario de contacto valida y envía el mensaje', async ({ page }) =>
   await expect(page.getByText('¡Mensaje enviado!')).toBeVisible()
 })
 
-test('el Libro de Reclamaciones registra una hoja con número correlativo', async ({ page }) => {
+test('complaints book registers a sheet with a sequential number', { tag: '@writes' }, async ({ page }) => {
   await gotoHydrated(page, '/libro-de-reclamaciones')
   await page.getByLabel('Nombre completo').fill('Prueba Automática')
   await page.getByLabel('Número de documento').fill('12345678')
