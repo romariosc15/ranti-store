@@ -1,5 +1,5 @@
-// Protege el panel: solo admin y demo_admin. (La seguridad real está en las
-// políticas RLS de la base de datos; esto solo evita mostrar pantallas vacías.)
+// Guards the admin panel: admin and demo_admin only. (Real security lives in
+// the database RLS policies; this only avoids rendering empty screens.)
 export default defineNuxtRouteMiddleware(async () => {
   const { load } = useStaff()
   const role = await load()

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './helpers'
 
-// Requiere Supabase con los datos de supabase/seed.sql
+// Requires Supabase with the data from supabase/seed.sql
 test.describe('flujo de compra', () => {
   test('agregar al carrito, completar checkout y ver la confirmación', async ({ page }) => {
     await gotoHydrated(page, '/productos/wayra-anc')
@@ -27,7 +27,7 @@ test.describe('flujo de compra', () => {
     await page.getByLabel('Distrito').fill('Yanahuara')
     await page.getByLabel('Dirección').fill('Calle Misti 456')
 
-    // Arequipa paga tarifa de provincias (el producto cuesta menos de S/ 500)
+    // Arequipa pays the provinces rate (the product costs less than S/ 500)
     await expect(page.getByText(/S\/\s?25\.00/)).toBeVisible()
 
     await page.getByRole('button', { name: 'Confirmar pedido' }).click()

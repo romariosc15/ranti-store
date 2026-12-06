@@ -14,7 +14,7 @@ export const contactSchema = z.object({
   subject: z.enum(['ventas', 'pedido', 'garantia', 'otro'], 'Elige un asunto'),
   message: z.string().trim().min(10, 'Cuéntanos un poco más (mínimo 10 caracteres)').max(2000),
   acceptPrivacy: z.boolean().refine(v => v, 'Debes aceptar la política de privacidad'),
-  // Campo trampa para bots: los humanos no lo ven ni lo llenan
+  // Honeypot field for bots: humans neither see nor fill it in
   website: z.string().max(0).optional(),
 })
 

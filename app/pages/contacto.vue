@@ -176,7 +176,7 @@ const channels = computed(() => [
             />
           </UFormField>
 
-          <!-- Campo trampa para bots: oculto a personas y lectores de pantalla -->
+          <!-- Honeypot field for bots: hidden from people and screen readers -->
           <div
             class="hidden"
             aria-hidden="true"

@@ -1,7 +1,7 @@
-// Redirige con un 301 cualquier dirección alternativa del sitio (*.workers.dev
-// o un subdominio anterior) al dominio oficial (NUXT_PUBLIC_SITE_URL): los
-// enlaces antiguos siguen funcionando y Google indexa una sola versión.
-// En desarrollo (localhost) no hace nada.
+// Redirects any alternative address of the site (*.workers.dev or a previous
+// subdomain) to the official domain (NUXT_PUBLIC_SITE_URL) with a 301: old
+// links keep working and Google indexes a single version.
+// Does nothing in development (localhost).
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 
 export default defineEventHandler((event) => {

@@ -1,12 +1,12 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
-// Identificador único de cada build. Invalida la caché de páginas en cada
-// despliegue: sin él, Cloudflare KV seguiría sirviendo HTML de la versión
-// anterior que apunta a archivos JavaScript que ya no existen (404).
+// Unique identifier for every build. Invalidates the page cache on every
+// deploy: without it, Cloudflare KV would keep serving HTML from the previous
+// version that points to JavaScript files that no longer exist (404).
 const BUILD_ID = Date.now().toString(36)
-// El grupo con el BUILD_ID hace que tras un despliegue las copias viejas ni
-// siquiera se encuentren (con solo `integrity`, el primer visitante recibiría
-// una vez la copia vieja mientras se regenera).
+// Putting the BUILD_ID in the group means old copies are not even found after
+// a deploy (with `integrity` alone, the first visitor would still get the old
+// copy once while it is regenerated).
 const pageCache = { swr: true, maxAge: 600, integrity: BUILD_ID, group: `pages-${BUILD_ID}` }
 
 export default defineNuxtConfig({
@@ -23,11 +23,11 @@ export default defineNuxtConfig({
     '@nuxt/test-utils/module',
   ],
 
-  // En producción la caché SWR vive en Cloudflare KV (binding CACHE en wrangler.jsonc)
+  // In production the SWR cache lives in Cloudflare KV (CACHE binding in wrangler.jsonc)
   $production: {
-    // Catálogo servido desde caché y regenerado en segundo plano (si Supabase
-    // falla, se sigue mostrando la última versión guardada). Solo en producción:
-    // en desarrollo serviría HTML viejo que no coincide con el código nuevo.
+    // Catalog served from cache and regenerated in the background (if Supabase
+    // fails, the last saved version keeps being shown). Production only: in
+    // development it would serve stale HTML that does not match the new code.
     routeRules: {
       '/': { cache: pageCache },
       '/productos': { cache: pageCache },
@@ -51,34 +51,34 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  // Datos usados por sitemap, robots y schema.org
-  // La URL se toma de NUXT_PUBLIC_SITE_URL (obligatoria en producción)
+  // Data used by the sitemap, robots and schema.org
+  // The URL comes from NUXT_PUBLIC_SITE_URL (required in production)
   site: {
     name: 'Ranti Store',
     description: 'Tienda de tecnología en Perú: laptops, celulares, audio y accesorios.',
     defaultLocale: 'es-PE',
   },
 
-  // La tienda se diseñó en modo claro (estilo Lumera); el oscuro sigue disponible
+  // The store was designed in light mode (Lumera style); dark mode is still available
   colorMode: {
     preference: 'light',
   },
 
   runtimeConfig: {
     public: {
-      // Cuenta de demostración (rol demo_admin, solo lectura) mostrada en /login
+      // Demo account (demo_admin role, read-only) shown on /login
       demoEmail: '',
       demoPassword: '',
-      // Contacto mostrado en el header, footer y botón flotante (vacío = se oculta)
-      whatsappNumber: '', // formato internacional sin "+", p. ej. 51987654321
+      // Contact info shown in the header, footer and floating button (empty = hidden)
+      whatsappNumber: '', // international format without "+", e.g. 51987654321
       contactPhone: '',
-      // Dominio canónico (NUXT_PUBLIC_SITE_URL); también lo usa la redirección
-      // de direcciones alternativas en server/middleware/canonical-domain.ts
+      // Canonical domain (NUXT_PUBLIC_SITE_URL); also used by the redirect of
+      // alternative addresses in server/middleware/canonical-domain.ts
       siteUrl: '',
       contactEmail: 'hola@ranti.pe',
       businessHours: 'Lunes a sábado de 9:00 a. m. a 7:00 p. m.',
-      // Datos del proveedor (obligatorios en el Libro de Reclamaciones).
-      // Valores de demostración: reemplazar con los datos reales del cliente.
+      // Seller details (required in the Libro de Reclamaciones complaints book).
+      // Demo values: replace them with the client's real details.
       companyName: 'Ranti Store S.A.C. (empresa de demostración)',
       companyRuc: '20XXXXXXXXX',
       companyAddress: 'Av. Ejemplo 123, Miraflores, Lima, Perú',
@@ -107,7 +107,7 @@ export default defineNuxtConfig({
   },
 
   image: {
-    // Cambiar a 'cloudflare' o 'cloudinary' cuando haya un proveedor de imágenes
+    // Switch to 'cloudflare' or 'cloudinary' once there is an image provider
     provider: 'none',
   },
 
@@ -128,7 +128,7 @@ export default defineNuxtConfig({
   },
 
   supabase: {
-    // Solo estas rutas exigen sesión; el catálogo es público
+    // Only these routes require a session; the catalog is public
     redirectOptions: {
       login: '/login',
       callback: '/confirmar',

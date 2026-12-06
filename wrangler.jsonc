@@ -8,20 +8,20 @@
     "directory": ".output/public",
     "binding": "ASSETS"
   },
-  // Caché de páginas (SWR). Sin "id", wrangler crea el namespace KV
-  // automáticamente en el primer despliegue.
+  // Page cache (SWR). Without an "id", wrangler creates the KV namespace
+  // automatically on the first deploy.
   "kv_namespaces": [
     { "binding": "CACHE" }
   ],
-  // Dominio propio: Cloudflare crea el registro DNS y el certificado HTTPS.
-  // La dirección *.workers.dev sigue activa, pero redirige al dominio oficial
-  // con un 301 (ver server/middleware/canonical-domain.ts).
+  // Custom domain: Cloudflare creates the DNS record and the HTTPS certificate.
+  // The *.workers.dev address stays active but redirects to the official domain
+  // with a 301 (see server/middleware/canonical-domain.ts).
   "routes": [
     { "pattern": "ranti.jaimesarmiento.dev", "custom_domain": true }
   ],
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true }
-  // NUXT_PUBLIC_SUPABASE_URL, NUXT_PUBLIC_SUPABASE_KEY y demás NUXT_PUBLIC_* se configuran como variables
-  // en el panel de Cloudflare o con: pnpm wrangler secret put NOMBRE
+  // NUXT_PUBLIC_SUPABASE_URL, NUXT_PUBLIC_SUPABASE_KEY and the other NUXT_PUBLIC_* are set as variables
+  // in the Cloudflare dashboard or with: pnpm wrangler secret put NAME
 }

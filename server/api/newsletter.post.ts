@@ -4,8 +4,8 @@ import type { Database } from '~~/shared/types/database'
 
 const schema = z.object({ email: z.email().max(254) })
 
-// Suscribe un correo al newsletter. Si ya existía, responde igual (no revela
-// qué correos están registrados).
+// Subscribes an email to the newsletter. If it already existed, replies the same (does not
+// reveal which emails are registered).
 export default defineEventHandler(async (event) => {
   const parsed = await readValidatedBody(event, body => schema.safeParse(body))
   if (!parsed.success) {

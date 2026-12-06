@@ -1,8 +1,8 @@
--- Ranti Store: esquema inicial
--- Montos en céntimos de sol (PEN), IGV incluido.
+-- Ranti Store: initial schema
+-- Amounts in sol cents (PEN), IGV included.
 
 -- ---------------------------------------------------------------------------
--- Perfiles y roles
+-- Profiles and roles
 -- ---------------------------------------------------------------------------
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -13,9 +13,9 @@ create table public.profiles (
 );
 
 comment on column public.profiles.role is
-  'customer: cliente. admin: control total. demo_admin: ve el panel en solo lectura (cuenta de demostración).';
+  'customer: shopper. admin: full control. demo_admin: read-only access to the admin panel (demo account).';
 
--- Crea el perfil automáticamente al registrarse
+-- Creates the profile automatically on sign-up
 create function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -51,7 +51,7 @@ as $$
   select coalesce(public.current_role_name() = 'admin', false);
 $$;
 
--- admin o demo_admin: pueden ver el panel
+-- admin or demo_admin: can see the admin panel
 create function public.is_staff()
 returns boolean
 language sql
@@ -71,7 +71,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Catálogo
+-- Catalog
 -- ---------------------------------------------------------------------------
 create table public.categories (
   id bigint generated always as identity primary key,
@@ -113,7 +113,7 @@ create trigger products_updated_at
   for each row execute function public.set_updated_at();
 
 -- ---------------------------------------------------------------------------
--- Contenido editable (portada)
+-- Editable content (home page)
 -- ---------------------------------------------------------------------------
 create table public.banners (
   id bigint generated always as identity primary key,
@@ -127,7 +127,7 @@ create table public.banners (
 );
 
 -- ---------------------------------------------------------------------------
--- Pedidos
+-- Orders
 -- ---------------------------------------------------------------------------
 create table public.orders (
   id uuid primary key default gen_random_uuid(),
@@ -135,10 +135,10 @@ create table public.orders (
   email text not null,
   status text not null default 'pending'
     check (status in ('pending', 'paid', 'shipped', 'delivered', 'cancelled', 'refunded')),
-  -- Comprobante SUNAT: boleta (DNI) o factura (RUC)
+  -- SUNAT receipt: boleta (DNI) or factura (RUC)
   document_type text not null default 'boleta' check (document_type in ('boleta', 'factura')),
   document_number text,
-  shipping_address jsonb not null default '{}'::jsonb, -- departamento, provincia, distrito, direccion
+  shipping_address jsonb not null default '{}'::jsonb, -- departamento, provincia, distrito, direccion (Peruvian address fields)
   subtotal_cents int not null check (subtotal_cents >= 0),
   shipping_cents int not null default 0 check (shipping_cents >= 0),
   total_cents int not null check (total_cents >= 0),
@@ -154,7 +154,7 @@ create table public.order_items (
   id bigint generated always as identity primary key,
   order_id uuid not null references public.orders (id) on delete cascade,
   product_id bigint references public.products (id) on delete set null,
-  product_name text not null, -- copia del nombre al momento de la compra
+  product_name text not null, -- copy of the name at purchase time
   unit_price_cents int not null check (unit_price_cents >= 0),
   quantity int not null check (quantity > 0)
 );
@@ -162,7 +162,7 @@ create table public.order_items (
 create index order_items_order_idx on public.order_items (order_id);
 
 -- ---------------------------------------------------------------------------
--- Seguridad por filas (RLS)
+-- Row level security (RLS)
 -- ---------------------------------------------------------------------------
 alter table public.profiles enable row level security;
 alter table public.categories enable row level security;
@@ -172,16 +172,16 @@ alter table public.banners enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 
--- Perfiles: cada usuario ve el suyo; el equipo ve todos.
+-- Profiles: each user sees their own; staff see all of them.
 create policy "profiles: ver el propio" on public.profiles
   for select using (id = auth.uid() or public.is_staff());
--- Solo se puede editar el nombre (el rol no; ver grants abajo)
+-- Only the name can be edited (not the role; see grants below)
 create policy "profiles: editar el propio" on public.profiles
   for update using (id = auth.uid()) with check (id = auth.uid());
 revoke update on public.profiles from authenticated, anon;
 grant update (full_name) on public.profiles to authenticated;
 
--- Catálogo y contenido: lectura pública de lo publicado; admin edita.
+-- Catalog and content: public read access to published rows; admin edits.
 create policy "categories: lectura publica" on public.categories for select using (true);
 create policy "categories: admin escribe" on public.categories for all
   using (public.is_admin()) with check (public.is_admin());
@@ -200,8 +200,8 @@ create policy "banners: lectura publica" on public.banners
 create policy "banners: admin escribe" on public.banners for all
   using (public.is_admin()) with check (public.is_admin());
 
--- Pedidos: el cliente ve los suyos; el equipo ve todos; solo admin modifica.
--- La creación de pedidos se hará desde el servidor (checkout + webhook de pago).
+-- Orders: customers see their own; staff see all; only admin updates.
+-- Orders are created by the server (checkout + payment webhook).
 create policy "orders: ver" on public.orders
   for select using (user_id = auth.uid() or public.is_staff());
 create policy "orders: admin actualiza" on public.orders
@@ -216,7 +216,7 @@ create policy "order_items: ver" on public.order_items
   );
 
 -- ---------------------------------------------------------------------------
--- Analíticas para el panel (solo equipo)
+-- Admin panel analytics (staff only)
 -- ---------------------------------------------------------------------------
 create function public.admin_kpis(days int default 30)
 returns table (

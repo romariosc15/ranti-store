@@ -2,7 +2,7 @@ import { serverSupabaseServiceRole } from '#supabase/server'
 import { complaintSchema, type ComplaintResult } from '~~/shared/schemas/complaint'
 import type { Database } from '~~/shared/types/database'
 
-// Registra una hoja del Libro de Reclamaciones y devuelve su número correlativo
+// Registers a complaint sheet and returns its sequential number
 export default defineEventHandler(async (event): Promise<ComplaintResult> => {
   const parsed = await readValidatedBody(event, body => complaintSchema.safeParse(body))
   if (!parsed.success) {

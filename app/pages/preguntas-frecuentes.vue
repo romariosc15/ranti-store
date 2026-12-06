@@ -25,7 +25,7 @@ useSeoMeta({
   description: 'Envíos a todo el Perú, medios de pago, boletas y facturas, garantía y devoluciones en Ranti Store.',
 })
 
-// Datos estructurados FAQPage: Google puede mostrar las respuestas en los resultados
+// FAQPage structured data: Google can show the answers in search results
 useSchemaOrg([
   defineWebPage({ '@type': 'FAQPage' }),
   ...(faqs.value ?? []).map(f => defineQuestion({ name: f.question, acceptedAnswer: f.answer })),

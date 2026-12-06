@@ -85,7 +85,7 @@ const claimTypes = [
     />
 
     <div class="container-ranti py-10 max-w-4xl">
-      <!-- Hoja registrada -->
+      <!-- Submitted complaint sheet -->
       <section
         v-if="result"
         aria-labelledby="hoja-titulo"
@@ -196,7 +196,7 @@ const claimTypes = [
         />
       </section>
 
-      <!-- Formulario -->
+      <!-- Form -->
       <UForm
         v-else
         :schema="complaintSchema"
@@ -418,7 +418,7 @@ const claimTypes = [
           </UFormField>
         </fieldset>
 
-        <!-- Campo trampa para bots -->
+        <!-- Honeypot field for bots -->
         <div
           class="hidden"
           aria-hidden="true"

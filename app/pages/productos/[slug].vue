@@ -24,7 +24,7 @@ const specs = Object.entries((p.specs ?? {}) as Record<string, string>)
 const images = p.images.map(path => media(path)!).filter(Boolean)
 const activeImage = ref(0)
 
-// Relacionados: misma categoría (sin bloquear la página si fallan)
+// Related products: same category (without blocking the page if they fail)
 const { data: related } = await useAsyncData(`related-${slug}`, () =>
   p.category
     ? listProducts(client, { category: p.category.slug, excludeId: p.id, limit: 8 }).catch(() => [])
@@ -45,7 +45,7 @@ useSeoMeta({
   ogImage: images[0],
 })
 
-// Datos estructurados: precio, disponibilidad y marca en los resultados de Google
+// Structured data: price, availability and brand in Google results
 useSchemaOrg([
   defineProduct({
     name: p.name,
@@ -117,7 +117,7 @@ useSchemaOrg([
 
     <article class="container-ranti py-8 space-y-14">
       <div class="grid gap-10 lg:grid-cols-2">
-        <!-- Galería -->
+        <!-- Gallery -->
         <div class="space-y-3">
           <div class="relative aspect-square overflow-hidden rounded-2xl bg-surface">
             <img
@@ -173,7 +173,7 @@ useSchemaOrg([
           </ul>
         </div>
 
-        <!-- Información -->
+        <!-- Product info -->
         <div class="space-y-5">
           <div>
             <NuxtLink

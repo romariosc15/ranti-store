@@ -25,7 +25,7 @@ const statusMeta: Record<Status, { label: string, color: 'error' | 'warning' | '
 }
 const dateFmt = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'America/Lima' })
 
-/** Fecha límite aproximada: 15 días hábiles (lunes a viernes) desde el registro. */
+/** Approximate deadline: 15 business days (Monday to Friday) after registration. */
 function deadline(createdAt: string): Date {
   const d = new Date(createdAt)
   let added = 0

@@ -5,7 +5,7 @@ const cart = useCartStore()
 </script>
 
 <template>
-  <!-- El carrito vive en localStorage: contador y total solo se muestran en el navegador -->
+  <!-- The cart lives in localStorage: count and total are only rendered in the browser -->
   <NuxtLink
     to="/carrito"
     class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-elevated"

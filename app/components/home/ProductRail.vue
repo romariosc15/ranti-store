@@ -3,9 +3,9 @@ import type { ProductSummary } from '~/services/catalog'
 
 const props = defineProps<{
   products: ProductSummary[]
-  /** Nombre accesible del carrusel */
+  /** Accessible name of the carousel */
   label: string
-  /** Si se indica, el carrusel muestra su propio título con las flechas al lado */
+  /** When set, the carousel renders its own title with the arrows next to it */
   title?: string
   headingId?: string
   icon?: string
@@ -16,7 +16,7 @@ const carousel = useTemplateRef('carousel')
 const canPrev = ref(false)
 const canNext = ref(false)
 
-// Estado de las flechas según la posición del carrusel (Embla)
+// Arrow state based on the carousel position (Embla)
 function sync() {
   const api = carousel.value?.emblaApi
   canPrev.value = !!api?.canScrollPrev()
@@ -65,7 +65,7 @@ const next = () => carousel.value?.emblaApi?.scrollNext()
           :label="link.label"
           trailing-icon="i-lucide-arrow-right"
         />
-        <!-- Flechas propias (estilo Lumera): junto al título, no sobre las tarjetas -->
+        <!-- Custom arrows (Lumera style): next to the title, not over the cards -->
         <div class="flex gap-2">
           <UButton
             icon="i-lucide-chevron-left"

@@ -3,7 +3,7 @@ import { listBrands, listProducts, SORT_OPTIONS, type SortKey } from '~/services
 
 const client = useSupabaseClient()
 const route = useRoute()
-// Sin await: el header ya cargó las categorías (misma clave, mismo payload)
+// No await: the header already loaded the categories (same key, same payload)
 const { data: categories } = useCategories()
 
 function queryString(key: string) {
@@ -63,7 +63,7 @@ useSchemaOrg([
   }),
 ])
 
-// Cambiar un filtro conserva los demás
+// Changing one filter keeps the others
 function setFilter(key: string, value: string | undefined) {
   navigateTo({ query: { ...route.query, [key]: value || undefined } })
 }
@@ -96,7 +96,7 @@ const filtersOpen = ref(false)
     />
 
     <div class="container-ranti py-8 grid gap-8 lg:grid-cols-[260px_1fr]">
-      <!-- Filtros -->
+      <!-- Filters -->
       <aside
         aria-labelledby="filters-title"
         class="lg:block"

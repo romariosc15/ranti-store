@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Página de retorno tras iniciar sesión: espera la sesión y redirige
+// Post sign-in landing page: waits for the session and redirects
 const user = useSupabaseUser()
 const redirect = useSupabaseCookieRedirect()
 

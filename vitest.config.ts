@@ -4,7 +4,7 @@ import { defineVitestProject } from '@nuxt/test-utils/config'
 export default defineConfig({
   test: {
     projects: [
-      // Funciones puras (sin Nuxt): rápidas
+      // Pure functions (no Nuxt): fast
       {
         test: {
           name: 'unit',
@@ -12,7 +12,7 @@ export default defineConfig({
           environment: 'node',
         },
       },
-      // Componentes montados dentro de un entorno Nuxt
+      // Components mounted inside a Nuxt environment
       await defineVitestProject({
         test: {
           name: 'nuxt',

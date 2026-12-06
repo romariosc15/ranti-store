@@ -17,7 +17,7 @@ const product: ProductSummary = {
 }
 
 describe('ProductCard', () => {
-  // La tarjeta usa el store del carrito (botón "Agregar al carrito")
+  // The card uses the cart store ("Agregar al carrito" button)
   beforeEach(() => setActivePinia(createPinia()))
 
   it('muestra nombre, marca, precio y descuento', async () => {

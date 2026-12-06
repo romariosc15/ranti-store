@@ -3,7 +3,7 @@ import { FREE_SHIPPING_FROM_CENTS } from '~~/shared/utils/shipping'
 
 const props = defineProps<{
   subtotalCents: number
-  /** null = aún no se puede calcular (falta el departamento) */
+  /** null = cannot be calculated yet (department missing) */
   shippingCents: number | null
 }>()
 

@@ -1,16 +1,16 @@
--- Rediseño: imágenes de categorías, ubicación de banners y newsletter
+-- Redesign: category images, banner placement and newsletter
 
--- Las rutas de imagen son relativas al bucket público "media" de Storage
--- (p. ej. 'categories/laptops.webp'); la app arma la URL completa.
+-- Image paths are relative to the public "media" Storage bucket
+-- (e.g. 'categories/laptops.webp'); the app builds the full URL.
 alter table public.categories add column image_url text;
 
--- hero: carrusel principal de la portada. promo: tarjetas secundarias.
+-- hero: main home page carousel. promo: secondary cards.
 alter table public.banners
   add column placement text not null default 'hero' check (placement in ('hero', 'promo')),
-  add column eyebrow text; -- etiqueta corta sobre el título, p. ej. "20% dscto."
+  add column eyebrow text; -- short label above the title, e.g. "20% dscto."
 
--- Suscriptores del newsletter. Solo el servidor inserta (endpoint con
--- service_role); el equipo puede verlos desde el panel.
+-- Newsletter subscribers. Only the server inserts (endpoint using
+-- service_role); staff can see them from the admin panel.
 create table public.newsletter_subscribers (
   id bigint generated always as identity primary key,
   email text not null unique,

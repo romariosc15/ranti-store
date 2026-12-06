@@ -30,7 +30,7 @@ function addToCart() {
 </script>
 
 <template>
-  <!-- Versión compacta: fila horizontal para listas ("Más para ti") -->
+  <!-- Compact version: horizontal row for lists ("Más para ti") -->
   <article
     v-if="compact"
     class="group relative flex items-center gap-4 rounded-xl border border-default bg-card p-3 hover:shadow-md transition"
@@ -121,7 +121,7 @@ function addToCart() {
         {{ product.brand.name }}
       </p>
       <h3 class="mt-0.5 font-semibold leading-snug line-clamp-2 min-h-[2.75em]">
-        <!-- El enlace cubre la tarjeta (::after); el botón queda por encima -->
+        <!-- The link covers the whole card (::after); the button stays on top -->
         <NuxtLink
           :to="`/productos/${product.slug}`"
           class="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-2"

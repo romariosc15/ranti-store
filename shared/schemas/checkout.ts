@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { isValidDNI, isValidRUC } from '../utils/peru'
 import { DEPARTAMENTOS } from '../utils/shipping'
 
-// Un solo esquema para el formulario (cliente) y el endpoint (servidor)
+// A single schema for the form (client) and the endpoint (server)
 
 export const MAX_QTY_PER_ITEM = 10
 
@@ -17,9 +17,9 @@ export const checkoutSchema = z
     fullName: z.string().trim().min(3, 'Ingresa tu nombre completo').max(120),
     phone: z.string().trim().regex(/^9\d{8}$/, 'Celular de 9 dígitos que empiece con 9'),
     documentType: z.enum(['boleta', 'factura']),
-    // Validación básica aquí (para que el error se vea de inmediato); la
-    // específica de DNI o RUC está en superRefine, que Zod solo ejecuta
-    // cuando el resto del objeto ya es válido
+    // Basic validation here (so the error shows up right away); the specific
+    // DNI or RUC check lives in superRefine, which Zod only runs once the
+    // rest of the object is valid
     documentNumber: z.string().trim().regex(/^(\d{8}|\d{11})$/, 'Ingresa tu DNI (8 dígitos) o RUC (11 dígitos)'),
     businessName: z.string().trim().max(200).optional(),
     departamento: z.enum(DEPARTAMENTOS, 'Elige un departamento'),

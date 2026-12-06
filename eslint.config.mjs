@@ -6,7 +6,7 @@ export default withNuxt(
   ...pluginVueA11y.configs['flat/recommended'],
   {
     rules: {
-      // Los componentes de Nuxt UI e iconos ya gestionan sus etiquetas
+      // Nuxt UI components and icons already handle their own labels
       'vuejs-accessibility/label-has-for': 'off',
     },
   },

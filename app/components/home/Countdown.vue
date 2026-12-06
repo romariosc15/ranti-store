@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Cuenta regresiva hasta el fin de las ofertas semanales (domingo 23:59, Lima)
+// Countdown to the end of the weekly deals (Sunday 23:59, Lima time)
 const end = weeklyDealsEnd()
 const now = ref(Date.now())
 const left = computed(() => timeLeft(end, now.value))
@@ -20,7 +20,7 @@ const parts = computed(() => [
 </script>
 
 <template>
-  <!-- Solo en el navegador: el servidor no puede saber la hora exacta del visitante -->
+  <!-- Browser only: the server cannot know the visitor's exact time -->
   <ClientOnly>
     <div
       class="flex items-center gap-1"

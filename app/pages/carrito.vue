@@ -14,7 +14,7 @@ useSeoMeta({ title: 'Carrito', robots: 'noindex' })
       :breadcrumbs="[{ label: 'Inicio', to: '/' }, { label: 'Carrito' }]"
     />
     <div class="container-ranti py-8">
-      <!-- El contenido depende de localStorage: se renderiza solo en el navegador -->
+      <!-- Content depends on localStorage: rendered in the browser only -->
       <ClientOnly>
         <div
           v-if="cart.isEmpty"

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './helpers'
 
-// Requiere Supabase. Los envíos crean registros de prueba (correo e2e@ejemplo.pe).
+// Requires Supabase. Submissions create test records (email e2e@ejemplo.pe).
 const pages = ['/contacto', '/nosotros', '/preguntas-frecuentes', '/libro-de-reclamaciones']
 
 for (const path of pages) {
@@ -31,7 +31,7 @@ test('el formulario de contacto valida y envía el mensaje', async ({ page }) =>
   await page.getByRole('combobox', { name: 'Asunto' }).click()
   await page.getByRole('option', { name: 'Consulta de ventas' }).click()
   await page.getByLabel('Mensaje', { exact: true }).fill('Mensaje de prueba automatizada del formulario.')
-  // Los errores se limpian mientras se escribe; esperar evita hacer clic durante el reacomodo
+  // Errors clear while typing; waiting avoids clicking during the layout shift
   await expect(page.getByText('Cuéntanos un poco más')).toBeHidden()
   await page.getByRole('checkbox', { name: /Acepto que Ranti Store/ }).check()
   await page.getByRole('button', { name: 'Enviar mensaje' }).click()

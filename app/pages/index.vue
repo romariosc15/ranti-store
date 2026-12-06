@@ -3,7 +3,7 @@ import { listActiveBanners, listBrands, listProducts } from '~/services/catalog'
 
 const client = useSupabaseClient()
 const media = useMediaUrl()
-// Sin await: el header ya cargó las categorías (misma clave, mismo payload)
+// No await: the header already loaded the categories (same key, same payload)
 const { data: categories } = useCategories()
 
 const { data, error } = await useAsyncData('home-page', async () => {
@@ -15,8 +15,8 @@ const { data, error } = await useAsyncData('home-page', async () => {
   return { banners, products, brands }
 })
 
-// Responder 503 (en vez de una página vacía) evita que la caché SWR guarde una
-// portada sin datos: si Supabase falla, se sigue sirviendo la última versión buena.
+// Responding with a 503 (instead of an empty page) keeps the SWR cache from storing
+// a home page without data: if Supabase fails, the last good version keeps being served.
 throwIfUnavailable(error)
 
 const heroBanners = computed(() => data.value?.banners.filter(b => b.placement === 'hero') ?? [])
@@ -24,7 +24,7 @@ const promoBanners = computed(() => data.value?.banners.filter(b => b.placement 
 const products = computed(() => data.value?.products ?? [])
 const deals = computed(() => products.value.filter(p => discountPercent(p.price_cents, p.compare_at_cents) > 0))
 
-// Pestañas por categoría (solo las que tienen productos)
+// Tabs per category (only those with products)
 const tabs = computed(() => categories.value
   .filter(c => products.value.some(p => p.category?.slug === c.slug))
   .map(c => ({ label: c.name, value: c.slug })))
@@ -44,7 +44,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
 
 <template>
   <div class="space-y-14 pt-6">
-    <!-- Hero + promociones -->
+    <!-- Hero + promotions -->
     <section
       class="container-ranti space-y-4"
       aria-label="Promociones"
@@ -71,7 +71,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
       </div>
     </section>
 
-    <!-- Categorías -->
+    <!-- Categories -->
     <section
       class="container-ranti"
       aria-labelledby="cats-title"
@@ -107,7 +107,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
       </ul>
     </section>
 
-    <!-- Ofertas de la semana -->
+    <!-- Weekly deals -->
     <section
       v-if="deals.length"
       class="bg-surface py-12"
@@ -129,7 +129,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
       </div>
     </section>
 
-    <!-- Productos por categoría -->
+    <!-- Products by category -->
     <section
       v-if="tabs.length"
       class="container-ranti"
@@ -145,7 +145,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
         :products="tabProducts"
         label="Productos de la categoría seleccionada"
       >
-        <!-- Pestañas a la izquierda, flechas del carrusel a la derecha -->
+        <!-- Tabs on the left, carousel arrows on the right -->
         <template #extra>
           <UTabs
             v-model="activeTab"
@@ -159,7 +159,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
       </HomeProductRail>
     </section>
 
-    <!-- Marcas -->
+    <!-- Brands -->
     <section
       v-if="data?.brands?.length"
       class="container-ranti"
@@ -190,7 +190,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
       </ul>
     </section>
 
-    <!-- Más para ti -->
+    <!-- More for you -->
     <section
       v-if="products.length"
       class="container-ranti"

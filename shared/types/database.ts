@@ -1,7 +1,7 @@
-// Tipos de la base de datos en el formato de `supabase gen types typescript`.
-// Cuando tengas el proyecto en Supabase, regenéralos con:
+// Database types in the `supabase gen types typescript` format.
+// Once the Supabase project exists, regenerate them with:
 //   pnpm db:types
-// (escrito a mano a partir de supabase/migrations/20261129000000_init.sql)
+// (hand-written from the supabase/migrations/*.sql files)
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 

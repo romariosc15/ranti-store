@@ -2,7 +2,7 @@ import type { Tables } from '~~/shared/types/database'
 
 type Role = Tables<'profiles'>['role']
 
-/** Rol del usuario conectado (customer, admin o demo_admin). */
+/** Role of the signed-in user (customer, admin or demo_admin). */
 export function useStaff() {
   const role = useState<Role | null>('staff-role', () => null)
 

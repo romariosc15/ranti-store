@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { isValidDNI, isValidRUC } from '../utils/peru'
 
-// Hoja de reclamación del Libro de Reclamaciones virtual (Perú)
+// Complaint sheet for the virtual Libro de Reclamaciones (Peru)
 
 export const DOCUMENT_TYPES = [
   { value: 'DNI', label: 'DNI' },
@@ -12,7 +12,7 @@ export const DOCUMENT_TYPES = [
 
 export const complaintSchema = z
   .object({
-    // 1. Consumidor
+    // 1. Consumer
     consumerName: z.string().trim().min(3, 'Ingresa tu nombre completo').max(150),
     documentType: z.enum(['DNI', 'CE', 'PASAPORTE', 'RUC']),
     documentNumber: z.string().trim().min(6, 'Ingresa tu número de documento').max(20),
@@ -21,12 +21,12 @@ export const complaintSchema = z
     email: z.email('Ingresa un correo válido').max(254),
     isMinor: z.boolean().default(false),
     guardianName: z.string().trim().max(150).optional(),
-    // 2. Bien contratado
+    // 2. Purchased product or service
     itemType: z.enum(['producto', 'servicio']),
     itemDescription: z.string().trim().min(3, 'Describe el producto o servicio').max(300),
     orderReference: z.string().trim().max(40).optional(),
     claimedAmount: z.number().min(0, 'Monto no válido').max(1_000_000).optional(),
-    // 3. Detalle
+    // 3. Details
     claimType: z.enum(['reclamo', 'queja']),
     detail: z.string().trim().min(20, 'Detalla lo ocurrido (mínimo 20 caracteres)').max(3000),
     consumerRequest: z.string().trim().min(10, 'Indica qué solicitas (mínimo 10 caracteres)').max(1500),
@@ -52,5 +52,5 @@ export interface ComplaintResult {
   createdAt: string
 }
 
-/** Plazo legal de respuesta al consumidor. */
+/** Legal deadline to reply to the consumer. */
 export const COMPLAINT_RESPONSE_DAYS = 15

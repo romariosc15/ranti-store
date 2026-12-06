@@ -27,7 +27,7 @@ const media = useMediaUrl()
         :fetchpriority="index === 0 ? 'high' : undefined"
         class="absolute inset-0 size-full object-cover"
       >
-      <!-- Degradado para que el texto siempre tenga contraste sobre la foto -->
+      <!-- Gradient so the text always has enough contrast over the photo -->
       <div class="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-900/75 to-transparent" />
 
       <div class="relative px-6 py-12 md:px-14 max-w-xl text-white">

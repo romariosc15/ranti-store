@@ -105,7 +105,7 @@ watch(() => route.fullPath, () => (mobileOpen.value = false))
       </div>
     </div>
 
-    <!-- Buscador en móvil -->
+    <!-- Mobile search -->
     <form
       role="search"
       class="md:hidden container-ranti pb-3 flex"

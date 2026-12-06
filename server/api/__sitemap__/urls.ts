@@ -1,7 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import type { Database } from '~~/shared/types/database'
 
-// URLs dinámicas del sitemap: una por producto publicado y por categoría
+// Dynamic sitemap URLs: one per published product and per category
 export default defineSitemapEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
 
