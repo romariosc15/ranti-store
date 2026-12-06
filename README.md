@@ -70,6 +70,8 @@ tests/
 
 **Imágenes:** se guardan en el bucket público `media` de Supabase Storage; la base de datos solo guarda la ruta relativa.
 
+**Reinicio nocturno de la demo:** cada día a las 3:00 a. m. (hora de Lima), `pg_cron` ejecuta la función `reset_demo()` dentro de Supabase. Borra los pedidos, mensajes, reclamos y suscripciones que dejan los visitantes y genera 60 pedidos de ejemplo de los últimos 30 días, para que el dashboard siempre tenga actividad. El catálogo y el contenido que edita el administrador (productos, banners, preguntas frecuentes) se conservan. Para una tienda real se desactiva con `select cron.unschedule('reset-demo');`.
+
 ## Requisitos
 
 - Node.js **24.15 o superior** (ver `.nvmrc`)
@@ -152,6 +154,7 @@ Los despliegues siguientes solo necesitan `pnpm deploy`: los secretos se conserv
 - [x] Rediseño (modo claro y oscuro), fotos reales y 17 productos de ejemplo
 - [x] Contacto, Nosotros, Preguntas frecuentes y Libro de Reclamaciones virtual
 - [x] Despliegue en Cloudflare Workers
+- [x] Reinicio nocturno de la demo (pg_cron)
 - [ ] Pagos en modo prueba: Culqi o Izipay (tarjeta, Yape y Plin) y Mercado Pago
 - [ ] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
 - [ ] Correos transaccionales (confirmación de pedido y copia del reclamo)
