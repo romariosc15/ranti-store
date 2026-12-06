@@ -231,6 +231,7 @@ useSchemaOrg([
           </div>
 
           <AddToCart :product="p" />
+          <CompareButton :product="p" />
 
           <ul class="grid sm:grid-cols-2 gap-3">
             <li

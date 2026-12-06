@@ -14,6 +14,7 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 - Portada con carrusel, promociones, categorías, ofertas de la semana con cuenta regresiva (hora de Lima) y pestañas por categoría
 - Catálogo con filtros por categoría, marca y ofertas, orden por precio o nombre, y buscador
 - Ficha de producto con galería, especificaciones, ahorro, IGV desglosado y productos relacionados
+- **Comparador de productos:** hasta 4 de la misma categoría, con las especificaciones lado a lado, las diferencias resaltadas y el mejor precio marcado
 - Carrito persistente (sobrevive a recargas y se sincroniza entre pestañas)
 - Checkout peruano: boleta (DNI) o factura (RUC validado), envío por departamento (S/ 15 Lima y Callao, S/ 25 provincias, gratis desde S/ 500)
 - Pedidos creados en el servidor con precios de la base de datos y bloqueo de stock (función SQL `create_order`)
@@ -159,7 +160,8 @@ Los despliegues siguientes solo necesitan `pnpm deploy`: los secretos se conserv
 - [ ] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
 - [ ] Correos transaccionales (confirmación de pedido y copia del reclamo)
 - [ ] Edición completa de productos, banners, preguntas frecuentes e imágenes en el panel
-- [ ] Comparador de productos y aviso de reposición de stock
+- [x] Comparador de productos (misma categoría, hasta 4)
+- [ ] Aviso de reposición de stock ("Avísame cuando llegue")
 - [ ] Selector completo de ubigeo (provincias y distritos)
 - [ ] Analíticas de comportamiento con PostHog
 - [ ] Facturación electrónica en modo demo (Nubefact)

@@ -90,6 +90,13 @@ function addToCart() {
         />
       </div>
 
+      <!-- Above the card link (::after), so it stays clickable -->
+      <div class="absolute right-2 top-2 z-10">
+        <CompareButton
+          :product="product"
+          variant="icon"
+        />
+      </div>
       <div class="absolute left-2 top-2 flex flex-col items-start gap-1">
         <span
           v-if="discount"

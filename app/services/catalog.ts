@@ -71,6 +71,20 @@ export async function getProductBySlug(client: Client, slug: string): Promise<Pr
   return data as unknown as ProductDetail | null
 }
 
+/** Published products with their specs, in the same order as the given ids. */
+export async function getProductsByIds(client: Client, ids: number[]): Promise<ProductDetail[]> {
+  if (!ids.length) return []
+  const { data, error } = await client
+    .from('products')
+    .select('id, slug, name, price_cents, compare_at_cents, stock, images, description, specs, updated_at, category:categories(slug, name), brand:brands(slug, name)')
+    .in('id', ids)
+    .eq('is_published', true)
+
+  if (error) throw error
+  const byId = new Map((data as unknown as ProductDetail[]).map(p => [p.id, p]))
+  return ids.map(id => byId.get(id)).filter((p): p is ProductDetail => Boolean(p))
+}
+
 export async function listCategories(client: Client): Promise<Tables<'categories'>[]> {
   const { data, error } = await client.from('categories').select('*').order('sort_order')
   if (error) throw error
