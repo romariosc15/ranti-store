@@ -34,7 +34,7 @@ const documentOptions = [
   { label: 'Factura (RUC)', value: 'factura' },
 ]
 
-// Lo que se valida y se envía: datos del formulario + productos del carrito
+// What gets validated and sent: form data + cart items
 const formData = computed(() => ({
   ...state,
   businessName: isFactura.value ? state.businessName : undefined,

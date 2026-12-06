@@ -4,7 +4,7 @@ withDefaults(defineProps<{ inverted?: boolean }>(), { inverted: false })
 
 <template>
   <span class="inline-flex items-center gap-2">
-    <!-- Isotipo: dos flechas que se cruzan (ranti = "intercambio" en quechua) -->
+    <!-- Logo mark: two crossing arrows (ranti = "exchange" in Quechua) -->
     <svg
       viewBox="0 0 40 40"
       class="size-9 shrink-0"

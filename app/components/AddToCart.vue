@@ -9,8 +9,8 @@ const cart = useCartStore()
 const toast = useToast()
 const quantity = ref(1)
 
-// El carrito solo existe en el navegador: hasta montar se asume vacío para
-// que el HTML del servidor y el del cliente coincidan
+// The cart only exists in the browser: until mounted it is assumed empty so
+// that the server and client HTML match
 const mounted = ref(false)
 onMounted(() => (mounted.value = true))
 const inCart = computed(() => (mounted.value ? cart.find(props.product.id)?.quantity ?? 0 : 0))

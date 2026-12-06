@@ -1,6 +1,6 @@
 import { useCartStore } from '~/stores/cart'
 
-// Restaura el carrito guardado y lo sincroniza con localStorage y entre pestañas
+// Restores the saved cart and keeps it in sync with localStorage and across tabs
 export default defineNuxtPlugin(() => {
   const cart = useCartStore()
   cart.hydrate()

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './helpers'
 
-// Falla si alguna página pública tiene problemas de accesibilidad WCAG 2.2 A/AA
+// Fails if any public page has WCAG 2.2 A/AA accessibility issues
 const pages = ['/', '/productos', '/login']
 
 for (const path of pages) {

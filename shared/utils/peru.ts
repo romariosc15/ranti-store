@@ -1,11 +1,11 @@
-/** DNI peruano: 8 dígitos. */
+/** Peruvian DNI: 8 digits. */
 export function isValidDNI(value: string): boolean {
   return /^\d{8}$/.test(value.trim())
 }
 
 /**
- * RUC peruano: 11 dígitos, prefijo 10, 15, 17 o 20, y dígito verificador
- * calculado con el algoritmo módulo 11 de SUNAT.
+ * Peruvian RUC: 11 digits, prefix 10, 15, 17 or 20, and a check digit
+ * computed with SUNAT's modulo 11 algorithm.
  */
 export function isValidRUC(value: string): boolean {
   const ruc = value.trim()

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { es } from '@nuxt/ui/locale'
 
-// URL canónica de cada página: le dice a Google cuál es la dirección oficial.
-// Se conservan solo los filtros que cambian el contenido indexable (categoría y
-// marca); orden, búsqueda y demás parámetros apuntan a la misma página.
+// Canonical URL for every page: tells Google which address is the official one.
+// Only filters that change the indexable content are kept (category and
+// brand); sorting, search and other parameters point to the same page.
 const route = useRoute()
 const siteUrl = useRuntimeConfig().public.siteUrl as string
 const canonical = computed(() => {
@@ -17,15 +17,15 @@ const canonical = computed(() => {
 })
 useHead({ link: () => (canonical.value ? [{ rel: 'canonical', href: canonical.value }] : []) })
 
-// Marca cuando Vue terminó de activar la página: las pruebas E2E esperan
-// esta señal antes de hacer clic (antes de eso los botones no responden)
+// Flags when Vue has finished hydrating the page: E2E tests wait for this
+// signal before clicking (until then buttons do not respond)
 onMounted(() => {
   document.documentElement.dataset.hydrated = 'true'
 })
 </script>
 
 <template>
-  <!-- Textos internos de Nuxt UI (botones del carrusel, cerrar, etc.) en español -->
+  <!-- Nuxt UI built-in labels (carousel buttons, close, etc.) in Spanish -->
   <UApp :locale="es">
     <NuxtRouteAnnouncer />
     <NuxtLayout>

@@ -1,9 +1,9 @@
--- Secciones informativas: mensajes de contacto, Libro de Reclamaciones y
--- preguntas frecuentes. Mensajes y reclamos solo se crean desde el servidor
--- (endpoints con service_role); el equipo los gestiona desde el panel.
+-- Informational sections: contact messages, Libro de Reclamaciones (complaints
+-- book) and FAQs. Messages and complaints are only created by the server
+-- (endpoints using service_role); staff manage them from the admin panel.
 
 -- ---------------------------------------------------------------------------
--- Mensajes del formulario de contacto
+-- Contact form messages
 -- ---------------------------------------------------------------------------
 create table public.contact_messages (
   id bigint generated always as identity primary key,
@@ -30,31 +30,31 @@ grant update (status) on public.contact_messages to authenticated;
 grant all on public.contact_messages to service_role;
 
 -- ---------------------------------------------------------------------------
--- Libro de Reclamaciones virtual (Código de Protección y Defensa del
--- Consumidor - Ley 29571 y su reglamento). Campos de la hoja de reclamación.
+-- Virtual Libro de Reclamaciones (Peruvian Consumer Protection and Defense
+-- Code - Law 29571 and its regulations). Fields of the complaint sheet.
 -- ---------------------------------------------------------------------------
 create table public.complaints (
   id bigint generated always as identity primary key,
-  -- Número correlativo visible para el consumidor: LR-000001
+  -- Sequential number shown to the consumer: LR-000001
   code text generated always as ('LR-' || lpad(id::text, 6, '0')) stored unique,
-  -- 1. Consumidor reclamante
+  -- 1. Complaining consumer
   consumer_name text not null,
   document_type text not null check (document_type in ('DNI', 'CE', 'PASAPORTE', 'RUC')),
   document_number text not null,
   address text not null,
   phone text,
   email text not null,
-  guardian_name text, -- padre o madre, si el consumidor es menor de edad
-  -- 2. Bien contratado
+  guardian_name text, -- parent or guardian, if the consumer is a minor
+  -- 2. Purchased product or service
   item_type text not null check (item_type in ('producto', 'servicio')),
   item_description text not null,
-  order_reference text, -- número de pedido, si aplica
+  order_reference text, -- order number, if any
   claimed_amount_cents int check (claimed_amount_cents is null or claimed_amount_cents >= 0),
-  -- 3. Detalle
+  -- 3. Details
   claim_type text not null check (claim_type in ('reclamo', 'queja')),
   detail text not null,
   consumer_request text not null,
-  -- 4. Respuesta del proveedor
+  -- 4. Seller response
   status text not null default 'recibido' check (status in ('recibido', 'en_revision', 'respondido')),
   provider_response text,
   responded_at timestamptz,
@@ -76,7 +76,7 @@ grant all on public.complaints to service_role;
 grant usage, select on all sequences in schema public to service_role;
 
 -- ---------------------------------------------------------------------------
--- Preguntas frecuentes (también servirán como base del chatbot)
+-- FAQs (also the knowledge base for the future chatbot)
 -- ---------------------------------------------------------------------------
 create table public.faqs (
   id bigint generated always as identity primary key,

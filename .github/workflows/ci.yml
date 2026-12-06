@@ -30,7 +30,7 @@ jobs:
     name: E2E y accesibilidad
     runs-on: ubuntu-latest
     needs: quality
-    # Requiere los secrets de un proyecto Supabase (puede ser el de la demo)
+    # Requires the secrets of a Supabase project (can be the demo one)
     if: ${{ vars.E2E_ENABLED == 'true' }}
     env:
       NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}

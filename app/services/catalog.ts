@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Tables } from '~~/shared/types/database'
 
-// Capa de servicios: los componentes nunca llaman a Supabase directamente.
-// Si en el futuro se migra a otro backend (p. ej. Medusa), solo cambia este archivo.
+// Service layer: components never call Supabase directly.
+// If the store ever moves to another backend (e.g. Medusa), only this file changes.
 
 type Client = SupabaseClient<Database>
 
@@ -36,7 +36,7 @@ export interface ProductFilters {
 }
 
 export async function listProducts(client: Client, filters: ProductFilters = {}): Promise<ProductSummary[]> {
-  // "!inner" convierte el join en filtro: solo productos de esa categoría/marca
+  // "!inner" turns the join into a filter: only products of that category/brand
   const category = filters.category ? 'category:categories!inner(slug, name)' : 'category:categories(slug, name)'
   const brand = filters.brand ? 'brand:brands!inner(slug, name)' : 'brand:brands(slug, name)'
   const sort = SORT_OPTIONS[filters.sort ?? 'relevancia'] ?? SORT_OPTIONS.relevancia

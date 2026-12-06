@@ -2,7 +2,7 @@ import { serverSupabaseServiceRole } from '#supabase/server'
 import { contactSchema } from '~~/shared/schemas/contact'
 import type { Database } from '~~/shared/types/database'
 
-// Guarda un mensaje del formulario de contacto (se gestiona desde el panel)
+// Stores a contact form message (managed from the admin panel)
 export default defineEventHandler(async (event) => {
   const parsed = await readValidatedBody(event, body => contactSchema.safeParse(body))
   if (!parsed.success) {
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
   const input = parsed.data
   setResponseStatus(event, 201)
 
-  // Campo trampa lleno = bot: respondemos "ok" sin guardar nada
+  // Honeypot filled in = bot: reply "ok" without storing anything
   if (input.website) return { ok: true }
 
   const db = serverSupabaseServiceRole<Database>(event)

@@ -1,13 +1,13 @@
--- Checkout: datos del cliente en el pedido y creación atómica de pedidos
+-- Checkout: customer details on the order and atomic order creation
 
 alter table public.orders
   add column customer_name text,
   add column phone text,
-  add column business_name text; -- razón social (solo factura)
+  add column business_name text; -- business name (factura only)
 
--- Crea un pedido "pending" validando productos, precios y stock en una sola
--- transacción. Los precios SIEMPRE se toman de la base de datos, nunca del
--- navegador. Solo la llama el servidor (service_role) desde /api/checkout.
+-- Creates a "pending" order, validating products, prices and stock in a single
+-- transaction. Prices ALWAYS come from the database, never from the
+-- browser. Only the server (service_role) calls it, from /api/checkout.
 --
 -- p_order: { email, customer_name, phone, document_type, document_number,
 --            business_name, shipping_address, shipping_cents,
@@ -32,7 +32,7 @@ begin
     raise exception 'carrito vacío' using errcode = '22023';
   end if;
 
-  -- Todos los productos deben existir y estar publicados
+  -- Every product must exist and be published
   select count(*) into v_found
   from public.products p
   join jsonb_to_recordset(p_items) as i(product_id bigint, quantity int) on i.product_id = p.id
@@ -42,8 +42,8 @@ begin
     raise exception 'producto no disponible' using errcode = 'P0002';
   end if;
 
-  -- "for update" bloquea las filas para que dos compras simultáneas no
-  -- lean el mismo stock
+  -- "for update" locks the rows so two concurrent purchases cannot
+  -- read the same stock
   for r in
     select p.id, p.name, p.price_cents, p.stock, i.quantity
     from public.products p
@@ -57,8 +57,8 @@ begin
     v_subtotal := v_subtotal + r.price_cents * r.quantity;
   end loop;
 
-  -- El servidor calculó el envío con este subtotal; si un precio cambió entre
-  -- medio, se rechaza para que el cliente vea el monto correcto
+  -- The server calculated shipping with this subtotal; if a price changed in
+  -- between, reject it so the customer sees the correct amount
   if v_subtotal <> (p_order ->> 'expected_subtotal_cents')::int then
     raise exception 'los precios cambiaron' using errcode = 'P0003';
   end if;
@@ -88,7 +88,7 @@ begin
   from public.products p
   join jsonb_to_recordset(p_items) as i(product_id bigint, quantity int) on i.product_id = p.id;
 
-  -- El stock se descuenta al confirmarse el pago (webhook), no aquí
+  -- Stock is deducted when the payment is confirmed (webhook), not here
 
   return query select v_order_id, v_subtotal, v_shipping, v_subtotal + v_shipping;
 end;

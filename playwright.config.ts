@@ -18,7 +18,7 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  // Sin E2E_BASE_URL, levanta el servidor de desarrollo
+  // Without E2E_BASE_URL, start the dev server
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {

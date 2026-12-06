@@ -88,7 +88,7 @@ const dayFormatter = new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: '
             Ventas por día
           </h2>
         </template>
-        <!-- Gráfico de barras simple + tabla equivalente para lectores de pantalla -->
+        <!-- Simple bar chart + equivalent table for screen readers -->
         <div
           class="flex items-end gap-1 h-48"
           aria-hidden="true"

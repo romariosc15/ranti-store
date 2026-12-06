@@ -1,7 +1,7 @@
 /**
- * Convierte una ruta guardada en la base de datos (relativa al bucket público
- * "media" de Supabase Storage) en una URL completa. Las URLs absolutas se
- * devuelven tal cual.
+ * Turns a path stored in the database (relative to the public "media" bucket
+ * in Supabase Storage) into a full URL. Absolute URLs are returned
+ * unchanged.
  */
 export function useMediaUrl() {
   const base = useRuntimeConfig().public.supabase.url

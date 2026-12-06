@@ -9,7 +9,7 @@ test('la portada tiene título, descripción e idioma', async ({ page }) => {
 })
 
 test('robots.txt bloquea el panel', async ({ request }) => {
-  // En desarrollo nuxt-robots bloquea todo; este parámetro simula producción
+  // In development nuxt-robots blocks everything; this parameter simulates production
   const res = await request.get('/robots.txt?mockProductionEnv')
   expect(res.ok()).toBeTruthy()
   expect(await res.text()).toContain('Disallow: /admin')

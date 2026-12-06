@@ -3,8 +3,8 @@ import { checkoutSchema, type CheckoutResult } from '~~/shared/schemas/checkout'
 import type { Database } from '~~/shared/types/database'
 import { shippingCost } from '~~/shared/utils/shipping'
 
-// Crea un pedido pendiente de pago. Todo se valida de nuevo aquí: el navegador
-// solo envía qué productos y cuántos; precios, envío y stock los decide el servidor.
+// Creates an order pending payment. Everything is validated again here: the browser
+// only sends which products and how many; prices, shipping and stock are decided by the server.
 export default defineEventHandler(async (event): Promise<CheckoutResult> => {
   const parsed = await readValidatedBody(event, body => checkoutSchema.safeParse(body))
   if (!parsed.success) {
@@ -18,7 +18,7 @@ export default defineEventHandler(async (event): Promise<CheckoutResult> => {
 
   const db = serverSupabaseServiceRole<Database>(event)
 
-  // Precios actuales desde la base de datos para calcular el envío
+  // Current prices from the database to calculate shipping
   const { data: products, error: productsError } = await db
     .from('products')
     .select('id, price_cents')
@@ -34,7 +34,7 @@ export default defineEventHandler(async (event): Promise<CheckoutResult> => {
   const subtotalCents = input.items.reduce((sum, i) => sum + priceById.get(i.productId)! * i.quantity, 0)
   const shippingCents = shippingCost(subtotalCents, input.departamento) ?? 0
 
-  // Si hay sesión, el pedido queda asociado a la cuenta (si no, compra como invitado)
+  // With a session, the order is linked to the account (otherwise it is a guest checkout)
   const user = await serverSupabaseUser(event).catch(() => null)
 
   const { data, error } = await db.rpc('create_order', {

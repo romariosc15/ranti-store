@@ -1,6 +1,6 @@
 import { listCategories } from '~/services/catalog'
 
-/** Categorías compartidas por el header, el footer y la portada (una sola consulta). */
+/** Categories shared by the header, the footer and the home page (a single query). */
 export function useCategories() {
   const client = useSupabaseClient()
   return useAsyncData('categories', () => listCategories(client), {

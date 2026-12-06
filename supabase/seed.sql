@@ -1,4 +1,4 @@
--- Datos de demostración de Ranti Store (productos ficticios, precios en céntimos de PEN)
+-- Ranti Store demo data (fictional products, prices in PEN cents)
 
 insert into public.categories (slug, name, description, sort_order) values
   ('laptops', 'Laptops', 'Laptops para estudio, trabajo y gaming.', 1),
@@ -68,7 +68,7 @@ insert into public.banners (title, subtitle, link, is_active, sort_order) values
   ('Cyber Ranti', 'Hasta 20% de descuento en laptops seleccionadas', '/productos?categoria=laptops', true, 1),
   ('Paga con Yape', 'Rápido y seguro, sin salir de la tienda', '/productos', true, 2);
 
--- Pedidos de ejemplo de los últimos 30 días para el dashboard
+-- Sample orders from the last 30 days for the dashboard
 with sample as (
   select
     gs as n,
@@ -106,7 +106,7 @@ select i.id, p.product_id, p.name, p.price_cents, p.qty
 from inserted i
 join picked p on p.created_at = i.created_at;
 
--- Imágenes (bucket público "media" de Supabase Storage; fotos libres de Unsplash)
+-- Images (public "media" Supabase Storage bucket; free Unsplash photos)
 update public.categories set image_url = 'categories/' || slug || '.webp';
 
 update public.products set images = case slug
@@ -134,7 +134,7 @@ where title = 'Paga con Yape';
 insert into public.banners (title, subtitle, eyebrow, link, placement, is_active, sort_order) values
   ('Envío gratis desde S/ 500', 'A todo el Perú, en 24 a 72 horas', 'Envíos', '/productos', 'promo', true, 3);
 
--- Más productos (fotos libres de Unsplash en el bucket "media")
+-- More products (free Unsplash photos in the "media" bucket)
 insert into public.products
   (slug, name, description, category_id, brand_id, price_cents, compare_at_cents, stock, specs, images, is_published)
 values
@@ -193,7 +193,7 @@ values
    '{"Pantalla":"1.9\" AMOLED","Sensores":"Ritmo cardiaco, SpO2, GPS","Batería":"Hasta 10 días","Resistencia":"5 ATM"}',
    '{products/inti-watch-s-1.webp}', true);
 
--- Preguntas frecuentes (editables desde el panel; base del futuro chatbot)
+-- FAQs (editable from the admin panel; knowledge base for the future chatbot)
 insert into public.faqs (category, question, answer, sort_order) values
   ('Envíos', '¿Hacen envíos a todo el Perú?',
    'Sí. Enviamos a los 25 departamentos. En Lima Metropolitana y Callao el envío cuesta S/ 15 y llega en 24 a 48 horas hábiles; en provincias cuesta S/ 25 y llega en 3 a 5 días hábiles.', 1),

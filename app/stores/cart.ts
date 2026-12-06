@@ -14,7 +14,7 @@ export interface CartItem {
 
 const STORAGE_KEY = 'ranti-cart-v1'
 
-/** Cantidad permitida: entre 0 y el menor entre el stock y el máximo por producto. */
+/** Allowed quantity: between 0 and the lower of the stock and the per-product maximum. */
 export function clampQuantity(quantity: number, stock: number): number {
   const max = Math.min(stock, MAX_QTY_PER_ITEM)
   return Math.max(0, Math.min(Math.floor(quantity), max))
@@ -31,11 +31,11 @@ export const useCartStore = defineStore('cart', () => {
     return items.value.find(i => i.productId === productId)
   }
 
-  /** Agrega unidades; devuelve la cantidad final en el carrito. */
+  /** Adds units; returns the final quantity in the cart. */
   function add(product: Omit<CartItem, 'quantity'>, quantity = 1): number {
     const existing = find(product.productId)
     if (existing) {
-      // Actualiza precio y stock por si cambiaron desde que se agregó
+      // Refresh price and stock in case they changed since it was added
       Object.assign(existing, product)
       existing.quantity = clampQuantity(existing.quantity + quantity, product.stock)
       return existing.quantity
@@ -61,7 +61,7 @@ export const useCartStore = defineStore('cart', () => {
     items.value = []
   }
 
-  // Persistencia en el navegador (el carrito sobrevive a recargas)
+  // Browser persistence (the cart survives page reloads)
   function hydrate() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
