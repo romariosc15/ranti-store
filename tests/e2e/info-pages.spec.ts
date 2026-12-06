@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './helpers'
+import { E2E_EMAIL } from './test-data'
 
-// Requires Supabase. Submissions create test records (email e2e@ejemplo.pe).
+// Requires Supabase. Submissions create test records (email E2E_EMAIL), which
+// the global teardown deletes at the end of the run.
 const pages = ['/contacto', '/nosotros', '/preguntas-frecuentes', '/libro-de-reclamaciones']
 
 for (const path of pages) {
@@ -27,7 +29,7 @@ test('contact form validates and sends the message', { tag: '@writes' }, async (
   await expect(page.getByText('Ingresa tu nombre')).toBeVisible()
 
   await page.getByLabel('Nombre completo').fill('Prueba Automática')
-  await page.getByLabel('Correo').fill('e2e@ejemplo.pe')
+  await page.getByLabel('Correo').fill(E2E_EMAIL)
   await page.getByRole('combobox', { name: 'Asunto' }).click()
   await page.getByRole('option', { name: 'Consulta de ventas' }).click()
   await page.getByLabel('Mensaje', { exact: true }).fill('Mensaje de prueba automatizada del formulario.')
@@ -44,7 +46,7 @@ test('complaints book registers a sheet with a sequential number', { tag: '@writ
   await page.getByLabel('Nombre completo').fill('Prueba Automática')
   await page.getByLabel('Número de documento').fill('12345678')
   await page.getByLabel('Domicilio').fill('Av. Prueba 123, Lima')
-  await page.getByLabel('Correo').fill('e2e@ejemplo.pe')
+  await page.getByLabel('Correo').fill(E2E_EMAIL)
   await page.getByLabel('Descripción del producto o servicio').fill('Audífonos Wayra ANC')
   await page.getByLabel('Detalle', { exact: true }).fill('Hoja de reclamación creada por la prueba automatizada.')
   await page.getByLabel('Pedido del consumidor').fill('Ninguno, es una prueba.')
