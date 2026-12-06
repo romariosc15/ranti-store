@@ -127,7 +127,7 @@ pnpm exec wrangler deploy --secrets-file secretos.json   # primera vez
 pnpm exec wrangler secret put NUXT_PUBLIC_SITE_URL
 ```
 
-Los despliegues siguientes solo necesitan `pnpm deploy`: los secretos se conservan.
+Después de eso, **cada push a `master` se publica solo** (ver CI abajo). Para desplegar a mano: `pnpm deploy`; los secretos se conservan.
 
 ## Scripts
 
@@ -146,6 +146,7 @@ Los despliegues siguientes solo necesitan `pnpm deploy`: los secretos se conserv
 ## CI (GitHub Actions)
 
 - **`ci.yml`:** en cada PR y en cada push a `master`: lint, tipos, pruebas unitarias y build; luego las **E2E de solo lectura** (`pnpm test:e2e:readonly`) con los secrets `NUXT_PUBLIC_SUPABASE_URL` y `NUXT_PUBLIC_SUPABASE_KEY`. Las pruebas que escriben datos (`@writes`) no corren en el CI para no ensuciar la base de datos de la demo; se ejecutan a mano con `pnpm test:e2e`. Los PR desde *forks* no tienen acceso a los secrets y omiten las E2E.
+- **Despliegue automático:** en cada push a `master`, si pasaron todas las verificaciones anteriores, el trabajo `deploy` construye la tienda, la publica en Cloudflare con `wrangler deploy` y comprueba que el sitio responda. Necesita los secrets `CLOUDFLARE_API_TOKEN` (token con la plantilla *Edit Cloudflare Workers*) y `CLOUDFLARE_ACCOUNT_ID`. Los despliegues aparecen en el entorno *production* del repositorio.
 - **`keep-alive.yml`:** consulta Supabase cada 3 días para que el plan gratis no pause la demo. Necesita los mismos dos secrets. GitHub desactiva las tareas programadas tras 60 días sin actividad en el repositorio; si pasa, reactívala desde la pestaña *Actions*.
 
 ## Hoja de ruta
