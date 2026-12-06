@@ -18,6 +18,12 @@
 /* WCAG AA contrast (at least 4.5:1 for normal text) */
 :root {
   --ui-primary: var(--ui-color-primary-600); /* blue 600: 5.2:1 on white */
+  /* Status colors: the 500 defaults fail AA as text on white (green is 2.2:1),
+     so light mode uses the 700 shades */
+  --ui-success: var(--ui-color-success-700);
+  --ui-error: var(--ui-color-error-700);
+  --ui-warning: var(--ui-color-warning-700);
+  --ui-info: var(--ui-color-info-700);
   --ui-text-muted: var(--ui-color-neutral-600);
   --ui-text-dimmed: var(--ui-color-neutral-500);
   --ui-radius: 0.5rem;
@@ -27,6 +33,10 @@
    so sections and cards stand apart without heavy borders */
 .dark {
   --ui-primary: var(--ui-color-primary-400);
+  --ui-success: var(--ui-color-success-400);
+  --ui-error: var(--ui-color-error-400);
+  --ui-warning: var(--ui-color-warning-400);
+  --ui-info: var(--ui-color-info-400);
   --ui-text-muted: var(--ui-color-neutral-400);
   --ui-text-dimmed: var(--ui-color-neutral-400);
   --ui-bg: #0b1120; /* page */
