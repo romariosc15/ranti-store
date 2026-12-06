@@ -1,4 +1,14 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
+// Identificador único de cada build. Invalida la caché de páginas en cada
+// despliegue: sin él, Cloudflare KV seguiría sirviendo HTML de la versión
+// anterior que apunta a archivos JavaScript que ya no existen (404).
+const BUILD_ID = Date.now().toString(36)
+// El grupo con el BUILD_ID hace que tras un despliegue las copias viejas ni
+// siquiera se encuentren (con solo `integrity`, el primer visitante recibiría
+// una vez la copia vieja mientras se regenera).
+const pageCache = { swr: true, maxAge: 600, integrity: BUILD_ID, group: `pages-${BUILD_ID}` }
+
 export default defineNuxtConfig({
 
   modules: [
@@ -19,9 +29,9 @@ export default defineNuxtConfig({
     // falla, se sigue mostrando la última versión guardada). Solo en producción:
     // en desarrollo serviría HTML viejo que no coincide con el código nuevo.
     routeRules: {
-      '/': { swr: 600 },
-      '/productos': { swr: 600 },
-      '/productos/**': { swr: 600 },
+      '/': { cache: pageCache },
+      '/productos': { cache: pageCache },
+      '/productos/**': { cache: pageCache },
     },
     nitro: {
       storage: {
@@ -62,6 +72,9 @@ export default defineNuxtConfig({
       // Contacto mostrado en el header, footer y botón flotante (vacío = se oculta)
       whatsappNumber: '', // formato internacional sin "+", p. ej. 51987654321
       contactPhone: '',
+      // Dominio canónico (NUXT_PUBLIC_SITE_URL); también lo usa la redirección
+      // de direcciones alternativas en server/middleware/canonical-domain.ts
+      siteUrl: '',
       contactEmail: 'hola@ranti.pe',
       businessHours: 'Lunes a sábado de 9:00 a. m. a 7:00 p. m.',
       // Datos del proveedor (obligatorios en el Libro de Reclamaciones).
