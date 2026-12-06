@@ -138,11 +138,12 @@ Los despliegues siguientes solo necesitan `pnpm deploy`: los secretos se conserv
 | `pnpm typecheck` | Verificación de tipos |
 | `pnpm test` | Pruebas unitarias y de componentes (Vitest) |
 | `pnpm test:e2e` | Pruebas E2E, SEO y accesibilidad (Playwright + axe). Con `E2E_BASE_URL` se ejecutan contra el sitio publicado |
+| `pnpm test:e2e:readonly` | Las mismas, sin las marcadas `@writes` (las que crean pedidos, mensajes o reclamos) |
 | `pnpm db:push` / `pnpm db:types` | Subir migraciones y datos a Supabase / regenerar tipos |
 
 ## CI (GitHub Actions)
 
-- **`ci.yml`:** lint, tipos, pruebas unitarias y build en cada PR. Las pruebas E2E se activan con la variable de repositorio `E2E_ENABLED=true` y los secrets `NUXT_PUBLIC_SUPABASE_URL` y `NUXT_PUBLIC_SUPABASE_KEY`. Ojo: escriben pedidos y mensajes de prueba en la base de datos que usen.
+- **`ci.yml`:** en cada PR y en cada push a `master`: lint, tipos, pruebas unitarias y build; luego las **E2E de solo lectura** (`pnpm test:e2e:readonly`) con los secrets `NUXT_PUBLIC_SUPABASE_URL` y `NUXT_PUBLIC_SUPABASE_KEY`. Las pruebas que escriben datos (`@writes`) no corren en el CI para no ensuciar la base de datos de la demo; se ejecutan a mano con `pnpm test:e2e`. Los PR desde *forks* no tienen acceso a los secrets y omiten las E2E.
 - **`keep-alive.yml`:** consulta Supabase cada 3 días para que el plan gratis no pause la demo. Necesita los mismos dos secrets. GitHub desactiva las tareas programadas tras 60 días sin actividad en el repositorio; si pasa, reactívala desde la pestaña *Actions*.
 
 ## Hoja de ruta
