@@ -20,3 +20,9 @@ test('el enlace "Saltar al contenido" es el primer elemento enfocable', async ({
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused()
 })
+
+test('cada página declara su URL canónica (sin parámetros de orden o búsqueda)', async ({ page }) => {
+  await page.goto('/productos?categoria=audio&orden=precio-asc')
+  const href = await page.locator('link[rel="canonical"]').getAttribute('href')
+  expect(href).toMatch(/\/productos\?categoria=audio$/)
+})

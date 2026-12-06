@@ -13,6 +13,14 @@
   "kv_namespaces": [
     { "binding": "CACHE" }
   ],
+  // Dominio propio: Cloudflare crea el registro DNS y el certificado HTTPS.
+  // La dirección *.workers.dev sigue activa, pero redirige al dominio oficial
+  // con un 301 (ver server/middleware/canonical-domain.ts).
+  "routes": [
+    { "pattern": "ranti.jaimesarmiento.dev", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
   "observability": { "enabled": true }
   // NUXT_PUBLIC_SUPABASE_URL, NUXT_PUBLIC_SUPABASE_KEY y demás NUXT_PUBLIC_* se configuran como variables
   // en el panel de Cloudflare o con: pnpm wrangler secret put NOMBRE

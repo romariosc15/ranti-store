@@ -2,9 +2,9 @@
 
 Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + Supabase** y desplegada en **Cloudflare Workers**. Proyecto de portafolio con catálogo, carrito, checkout peruano, panel de administración, analíticas, SEO, accesibilidad y pruebas automatizadas.
 
-### 🌐 Demo en vivo: **[ranti-store.romariosc15.workers.dev](https://ranti-store.romariosc15.workers.dev)**
+### 🌐 Demo en vivo: **[ranti.jaimesarmiento.dev](https://ranti.jaimesarmiento.dev)**
 
-> **Panel de administración:** entra a [/login](https://ranti-store.romariosc15.workers.dev/login) y usa el botón **"Usar cuenta demo"**. La cuenta demo ve todo el panel en modo solo lectura.
+> **Panel de administración:** entra a [/login](https://ranti.jaimesarmiento.dev/login) y usa el botón **"Usar cuenta demo"**. La cuenta demo ve todo el panel en modo solo lectura.
 >
 > Los productos, marcas y datos de empresa son ficticios. Los pagos todavía no están integrados: los pedidos quedan registrados como pendientes.
 
