@@ -26,7 +26,11 @@ onMounted(() => {
 
 <template>
   <!-- Nuxt UI built-in labels (carousel buttons, close, etc.) in Spanish -->
-  <UApp :locale="es">
+  <!-- Toasts at the top so they never cover the comparison bar at the bottom -->
+  <UApp
+    :locale="es"
+    :toaster="{ position: 'top-right' }"
+  >
     <NuxtRouteAnnouncer />
     <NuxtLayout>
       <NuxtPage />
