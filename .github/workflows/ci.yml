@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel outdated runs on pull requests only: a run on master may be deploying
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
@@ -54,3 +55,37 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  deploy:
+    name: Deploy to Cloudflare
+    runs-on: ubuntu-latest
+    # Only after every check passed on master, so a broken build is never published
+    needs: [quality, e2e]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    environment:
+      name: production
+      url: https://ranti.jaimesarmiento.dev
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # Runtime secrets (Supabase keys, site URL) already live in Cloudflare and
+      # are kept across deploys, so only the API token is needed here
+      - run: pnpm exec wrangler deploy
+      - name: Smoke test the live site
+        run: |
+          sleep 10
+          status=$(curl -s -o /dev/null -w '%{http_code}' https://ranti.jaimesarmiento.dev/productos)
+          echo "Status: $status"
+          test "$status" = "200"
