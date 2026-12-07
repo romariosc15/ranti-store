@@ -20,6 +20,7 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 - Pedidos creados en el servidor con precios de la base de datos y bloqueo de stock (función SQL `create_order`)
 - Contacto, Nosotros, Preguntas frecuentes y **Libro de Reclamaciones virtual** (obligatorio en Perú) con número correlativo
 - **Correos transaccionales** con Resend: confirmación de pedido, copia de la hoja de reclamación y acuse de los mensajes de contacto (máximo 3 por dirección y hora, para evitar spam)
+- **Avísame cuando llegue:** en un producto agotado el visitante deja su correo; una tarea programada de Cloudflare (cada 15 minutos) le escribe una sola vez cuando vuelve el stock
 - Newsletter, botón de WhatsApp y modo claro / oscuro
 
 **Panel de administración**
@@ -167,7 +168,7 @@ Después de eso, **cada push a `master` se publica solo** (ver CI abajo). Para d
 - [x] Correos transaccionales (confirmación de pedido, copia del reclamo y contacto)
 - [ ] Edición completa de productos, banners, preguntas frecuentes e imágenes en el panel
 - [x] Comparador de productos (misma categoría, hasta 4)
-- [ ] Aviso de reposición de stock ("Avísame cuando llegue")
+- [x] Aviso de reposición de stock ("Avísame cuando llegue")
 - [ ] Selector completo de ubigeo (provincias y distritos)
 - [ ] Analíticas de comportamiento con PostHog
 - [ ] Facturación electrónica en modo demo (Nubefact)
