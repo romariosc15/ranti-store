@@ -16,11 +16,11 @@ import {
   slugify,
   toProductRecord,
   type ProductData,
-  type ProductInput,
+  type ProductFormState,
 } from '~~/shared/schemas/product'
 
 const props = defineProps<{
-  initial: ProductInput
+  initial: ProductFormState
   /** Present when editing an existing product. */
   productId?: number
 }>()
@@ -32,7 +32,7 @@ const toast = useToast()
 const mediaUrl = useMediaUrl()
 const { isReadOnly } = useStaff()
 
-const state = reactive<ProductInput>(structuredClone(toRaw(props.initial)))
+const state = reactive<ProductFormState>(structuredClone(toRaw(props.initial)))
 const isNew = computed(() => props.productId === undefined)
 
 const [{ data: categories }, { data: brands }] = await Promise.all([

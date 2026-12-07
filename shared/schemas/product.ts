@@ -57,6 +57,8 @@ export const productSchema = z
   })
 
 export type ProductInput = z.input<typeof productSchema>
+/** Form values: the category starts empty (undefined) so the select shows its placeholder. */
+export type ProductFormState = Omit<ProductInput, 'categoryId'> & { categoryId: number | undefined }
 export type ProductData = z.output<typeof productSchema>
 
 /** Database columns (snake_case, cents) for insert/update. */
@@ -106,7 +108,7 @@ export interface ProductRowLike {
   is_published: boolean
 }
 
-export function fromProductRecord(row: ProductRowLike): ProductInput {
+export function fromProductRecord(row: ProductRowLike): ProductFormState {
   const specs = row.specs && typeof row.specs === 'object' && !Array.isArray(row.specs)
     ? Object.entries(row.specs as Record<string, unknown>).map(([key, value]) => ({ key, value: String(value) }))
     : []
@@ -114,7 +116,7 @@ export function fromProductRecord(row: ProductRowLike): ProductInput {
     name: row.name,
     slug: row.slug,
     description: row.description ?? '',
-    categoryId: row.category_id ?? 0,
+    categoryId: row.category_id ?? undefined,
     brandId: row.brand_id,
     price: row.price_cents / 100,
     compareAt: row.compare_at_cents == null ? null : row.compare_at_cents / 100,
@@ -125,12 +127,12 @@ export function fromProductRecord(row: ProductRowLike): ProductInput {
   }
 }
 
-export function emptyProduct(): ProductInput {
+export function emptyProduct(): ProductFormState {
   return {
     name: '',
     slug: '',
     description: '',
-    categoryId: 0,
+    categoryId: undefined,
     brandId: null,
     price: 0,
     compareAt: null,
