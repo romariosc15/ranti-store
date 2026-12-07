@@ -12,11 +12,11 @@ type Schema = z.output<typeof recoverPasswordSchema>
 const state = reactive<Partial<Schema>>({ email: '' })
 const loading = ref(false)
 const sent = ref(false)
-const failed = ref(false)
+const failed = ref<'rate-limit' | 'other' | null>(null)
 
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   loading.value = true
-  failed.value = false
+  failed.value = null
 
   // Demo account: its password is public and must not change
   if (event.data.email.toLowerCase() === config.public.demoEmail?.toLowerCase()) {
@@ -32,7 +32,8 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 
   // Unknown emails get the same answer, so nobody can find out who has an account
   if (error && error.status !== 400 && error.status !== 404) {
-    failed.value = true
+    console.error('Password recovery failed:', error.status, error.code)
+    failed.value = error.status === 429 ? 'rate-limit' : 'other'
     return
   }
   sent.value = true
@@ -73,7 +74,9 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
           color="error"
           variant="soft"
           title="No pudimos enviar el enlace"
-          description="Espera unos minutos y vuelve a intentarlo."
+          :description="failed === 'rate-limit'
+            ? 'Se enviaron demasiados correos en poco tiempo. Revisa si ya te llegó uno o inténtalo en una hora.'
+            : 'Espera unos minutos y vuelve a intentarlo.'"
         />
         <UFormField
           label="Correo"
