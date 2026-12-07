@@ -74,9 +74,40 @@ export default defineEventHandler(async (event): Promise<CheckoutResult> => {
   const order = data?.[0]
   if (!order) throw createError({ statusCode: 500, message: 'No pudimos registrar tu pedido' })
 
+  const { data: saved } = await db
+    .from('orders')
+    .select('number, created_at, items:order_items(product_name, unit_price_cents, quantity)')
+    .eq('id', order.order_id)
+    .single()
+
+  if (saved) {
+    const email = input.email.toLowerCase()
+    inBackground(event, async () => {
+      if (!(await canEmail(db, 'orders', email))) return
+      await sendEmail(event, email, orderConfirmationEmail({
+        number: saved.number,
+        customerName: input.fullName,
+        createdAt: saved.created_at,
+        documentType: input.documentType,
+        documentNumber: input.documentNumber,
+        items: saved.items.map(i => ({ name: i.product_name, quantity: i.quantity, unitPriceCents: i.unit_price_cents })),
+        subtotalCents: order.subtotal_cents,
+        shippingCents: order.shipping_cents,
+        totalCents: order.total_cents,
+        address: {
+          direccion: input.direccion,
+          distrito: input.distrito,
+          provincia: input.provincia,
+          departamento: input.departamento,
+        },
+      }, storeInfo(event)))
+    })
+  }
+
   setResponseStatus(event, 201)
   return {
     orderId: order.order_id,
+    orderNumber: saved?.number ?? 0,
     subtotalCents: order.subtotal_cents,
     shippingCents: order.shipping_cents,
     totalCents: order.total_cents,

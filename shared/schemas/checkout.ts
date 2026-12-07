@@ -52,6 +52,7 @@ export type CheckoutData = z.output<typeof checkoutSchema>
 
 export interface CheckoutResult {
   orderId: string
+  orderNumber: number
   subtotalCents: number
   shippingCents: number
   totalCents: number

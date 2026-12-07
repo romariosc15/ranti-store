@@ -65,6 +65,9 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    // Server only: transactional emails through Resend (NUXT_RESEND_API_KEY).
+    // Empty = emails are logged instead of sent.
+    resendApiKey: '',
     public: {
       // Demo account (demo_admin role, read-only) shown on /login
       demoEmail: '',
@@ -75,7 +78,7 @@ export default defineNuxtConfig({
       // Canonical domain (NUXT_PUBLIC_SITE_URL); also used by the redirect of
       // alternative addresses in server/middleware/canonical-domain.ts
       siteUrl: '',
-      contactEmail: 'hola@ranti.pe',
+      contactEmail: 'contact@ranti.jaimesarmiento.dev',
       businessHours: 'Lunes a sábado de 9:00 a. m. a 7:00 p. m.',
       // Seller details (required in the Libro de Reclamaciones complaints book).
       // Demo values: replace them with the client's real details.

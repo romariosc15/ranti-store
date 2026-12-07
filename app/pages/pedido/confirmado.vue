@@ -14,7 +14,8 @@ onMounted(() => {
   }
 })
 
-const shortId = computed(() => order.value?.orderId.slice(0, 8).toUpperCase())
+// Older sessions may still hold an order without a number
+const shortId = computed(() => order.value?.orderNumber || order.value?.orderId.slice(0, 8).toUpperCase())
 </script>
 
 <template>
