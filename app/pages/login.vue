@@ -18,6 +18,13 @@ const state = reactive<Partial<Schema>>({ email: '', password: '' })
 const loading = ref(false)
 const hasDemo = computed(() => Boolean(config.public.demoEmail && config.public.demoPassword))
 
+// Set by the admin panel when it signs the user out (useAdminSession)
+const route = useRoute()
+const sessionNotice = computed(() => ({
+  inactiva: 'Por seguridad, el panel se cierra tras 30 minutos sin actividad. Vuelve a ingresar.',
+  expirada: 'Por seguridad, las sesiones del panel duran como máximo 8 horas. Vuelve a ingresar.',
+} as Record<string, string>)[String(route.query.sesion)])
+
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   loading.value = true
   const { error } = await supabase.auth.signInWithPassword(event.data)
@@ -42,6 +49,15 @@ function useDemo() {
       <h1 class="text-2xl font-bold">
         Ingresar
       </h1>
+
+      <UAlert
+        v-if="sessionNotice"
+        color="warning"
+        variant="soft"
+        icon="i-lucide-timer"
+        title="Cerramos tu sesión"
+        :description="sessionNotice"
+      />
 
       <UAlert
         v-if="hasDemo"

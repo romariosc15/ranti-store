@@ -12,3 +12,11 @@ permissions:
     skills: false
   nuxt-site-config:
     skills: false
+# Security fixes for build-time tools pulled in by @nuxt/ui (icons, fonts):
+# none of them ship to the Worker, but `pnpm audit` should stay clean.
+overrides:
+  tar: ^8.0.2
+  cross-spawn: ^8.0.0
+  minimatch@<11.0.11: ^11.0.11
+minimumReleaseAgeExclude:
+  - minimatch@11.0.11

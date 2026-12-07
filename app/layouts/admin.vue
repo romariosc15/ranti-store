@@ -7,6 +7,9 @@ const user = useSupabaseUser()
 const route = useRoute()
 const { isReadOnly } = useStaff()
 
+// Signs out after 30 min without activity or 8 h after signing in
+useAdminSessionGuard()
+
 // Orders waiting for payment confirmation or shipping
 const { data: openOrders } = await useAsyncData('admin-open-orders', () => countOpenOrders(supabase), {
   default: () => 0,

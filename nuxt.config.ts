@@ -9,6 +9,39 @@ const BUILD_ID = Date.now().toString(36)
 // copy once while it is regenerated).
 const pageCache = { swr: true, maxAge: 600, integrity: BUILD_ID, group: `pages-${BUILD_ID}` }
 
+const isDev = process.env.NODE_ENV !== 'production'
+
+// Content Security Policy: only our own domain and Supabase (API, Auth,
+// Storage). Nuxt writes the page data in inline scripts, so 'unsafe-inline'
+// stays for scripts and styles; everything else is locked down. In development
+// Vite also needs eval and its WebSocket for hot reload.
+const csp = [
+  `default-src 'self'`,
+  `script-src 'self' 'unsafe-inline'${isDev ? ` 'unsafe-eval'` : ''}`,
+  `style-src 'self' 'unsafe-inline'`,
+  `img-src 'self' data: blob: https://*.supabase.co`,
+  `font-src 'self' data:`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.iconify.design${isDev ? ' ws: http://localhost:*' : ''}`,
+  `frame-src 'none'`,
+  `frame-ancestors 'none'`,
+  `object-src 'none'`,
+  `base-uri 'self'`,
+  `form-action 'self'`,
+  ...(isDev ? [] : ['upgrade-insecure-requests']),
+].join('; ')
+
+const securityHeaders = {
+  'Content-Security-Policy': csp,
+  // HTTPS only for a year, subdomains included
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  // Old browsers without frame-ancestors: the site cannot be shown in an iframe
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+}
+
 export default defineNuxtConfig({
 
   modules: [
@@ -89,6 +122,7 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    '/**': { headers: securityHeaders },
     '/admin/**': { ssr: false, robots: false },
     '/cuenta/**': { ssr: false, robots: false },
   },

@@ -19,6 +19,12 @@
   "routes": [
     { "pattern": "ranti.jaimesarmiento.dev", "custom_domain": true }
   ],
+  // Per-IP rate limits for the public API (server/middleware/api-guard.ts).
+  // namespace_id is any number unique to the account; period is 10 or 60 seconds.
+  "ratelimits": [
+    { "name": "FORMS_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "CHECKOUT_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+  ],
   // Every 15 minutes: back-in-stock emails (nitro.scheduledTasks in nuxt.config.ts)
   "triggers": { "crons": ["*/15 * * * *"] },
   "workers_dev": true,
