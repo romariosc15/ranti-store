@@ -16,12 +16,29 @@ type Schema = z.output<typeof schema>
 
 const state = reactive<Partial<Schema>>({ email: '', password: '' })
 const loading = ref(false)
+
+// CAPTCHA (only when a Turnstile site key is configured)
+const captchaEnabled = Boolean(config.public.turnstileSiteKey)
+const captchaToken = ref('')
+const captcha = useTemplateRef<{ reset: () => void }>('captcha')
 const hasDemo = computed(() => Boolean(config.public.demoEmail && config.public.demoPassword))
+
+// Set by the admin panel when it signs the user out (useAdminSession)
+const route = useRoute()
+const sessionNotice = computed(() => ({
+  inactiva: 'Por seguridad, el panel se cierra tras 30 minutos sin actividad. Vuelve a ingresar.',
+  expirada: 'Por seguridad, las sesiones del panel duran como máximo 8 horas. Vuelve a ingresar.',
+} as Record<string, string>)[String(route.query.sesion)])
 
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   loading.value = true
-  const { error } = await supabase.auth.signInWithPassword(event.data)
+  const { error } = await supabase.auth.signInWithPassword({
+    ...event.data,
+    options: { captchaToken: captchaToken.value || undefined },
+  })
   loading.value = false
+  // Each token works once
+  captcha.value?.reset()
 
   if (error) {
     toast.add({ title: 'No pudimos iniciar sesión', description: 'Revisa tu correo y contraseña.', color: 'error' })
@@ -42,6 +59,15 @@ function useDemo() {
       <h1 class="text-2xl font-bold">
         Ingresar
       </h1>
+
+      <UAlert
+        v-if="sessionNotice"
+        color="warning"
+        variant="soft"
+        icon="i-lucide-timer"
+        title="Cerramos tu sesión"
+        :description="sessionNotice"
+      />
 
       <UAlert
         v-if="hasDemo"
@@ -87,10 +113,15 @@ function useDemo() {
             class="w-full"
           />
         </UFormField>
+        <TurnstileWidget
+          ref="captcha"
+          v-model="captchaToken"
+        />
         <UButton
           type="submit"
           block
           :loading="loading"
+          :disabled="captchaEnabled && !captchaToken"
           label="Ingresar"
         />
       </UForm>

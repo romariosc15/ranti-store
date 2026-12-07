@@ -14,6 +14,11 @@ const loading = ref(false)
 const sent = ref(false)
 const failed = ref<'rate-limit' | 'other' | null>(null)
 
+// CAPTCHA (only when a Turnstile site key is configured)
+const captchaEnabled = Boolean(config.public.turnstileSiteKey)
+const captchaToken = ref('')
+const captcha = useTemplateRef<{ reset: () => void }>('captcha')
+
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   loading.value = true
   failed.value = null
@@ -27,8 +32,11 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 
   const { error } = await supabase.auth.resetPasswordForEmail(event.data.email, {
     redirectTo: `${window.location.origin}/nueva-clave`,
+    captchaToken: captchaToken.value || undefined,
   })
   loading.value = false
+  // Each token works once
+  captcha.value?.reset()
 
   // Unknown emails get the same answer, so nobody can find out who has an account
   if (error && error.status !== 400 && error.status !== 404) {
@@ -89,10 +97,15 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             class="w-full"
           />
         </UFormField>
+        <TurnstileWidget
+          ref="captcha"
+          v-model="captchaToken"
+        />
         <UButton
           type="submit"
           block
           :loading="loading"
+          :disabled="captchaEnabled && !captchaToken"
           label="Enviar enlace"
         />
       </UForm>
