@@ -26,6 +26,7 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 - **Pedidos:** lista con búsqueda y filtro por estado, detalle con comprobante, envío y pago, y cambio de estado con reglas en la base de datos (el stock se descuenta al confirmar el pago y vuelve si se cancela antes del envío)
 - Productos (publicar u ocultar), mensajes de contacto y reclamos con el plazo legal de 15 días hábiles calculado
 - Roles: `admin` (control total) y `demo_admin` (solo lectura)
+- Recuperación de contraseña por correo (`/recuperar` → `/nueva-clave`); la cuenta demo no puede cambiar la suya
 
 **Calidad**
 - SEO: SSR, sitemap con productos, `robots.txt`, datos estructurados (Product, Offer, Breadcrumb, FAQPage)
