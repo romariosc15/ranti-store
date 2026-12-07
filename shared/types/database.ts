@@ -164,6 +164,14 @@ export type Database = {
         Update: { category?: string, question?: string, answer?: string, sort_order?: number, is_published?: boolean }
         Relationships: []
       }
+      stock_alerts: {
+        Row: { id: number, product_id: number, email: string, created_at: string, notified_at: string | null }
+        Insert: { product_id: number, email: string, created_at?: string, notified_at?: string | null }
+        Update: { created_at?: string, notified_at?: string | null }
+        Relationships: [
+          { foreignKeyName: 'stock_alerts_product_id_fkey', columns: ['product_id'], isOneToOne: false, referencedRelation: 'products', referencedColumns: ['id'] },
+        ]
+      }
       newsletter_subscribers: {
         Row: { id: number, email: string, created_at: string }
         Insert: { email: string }

@@ -19,6 +19,8 @@
   "routes": [
     { "pattern": "ranti.jaimesarmiento.dev", "custom_domain": true }
   ],
+  // Every 15 minutes: back-in-stock emails (nitro.scheduledTasks in nuxt.config.ts)
+  "triggers": { "crons": ["*/15 * * * *"] },
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true }
