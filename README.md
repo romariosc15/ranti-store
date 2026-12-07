@@ -19,6 +19,7 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 - Checkout peruano: boleta (DNI) o factura (RUC validado), envío por departamento (S/ 15 Lima y Callao, S/ 25 provincias, gratis desde S/ 500)
 - Pedidos creados en el servidor con precios de la base de datos y bloqueo de stock (función SQL `create_order`)
 - Contacto, Nosotros, Preguntas frecuentes y **Libro de Reclamaciones virtual** (obligatorio en Perú) con número correlativo
+- **Correos transaccionales** con Resend: confirmación de pedido, copia de la hoja de reclamación y acuse de los mensajes de contacto (máximo 3 por dirección y hora, para evitar spam)
 - Newsletter, botón de WhatsApp y modo claro / oscuro
 
 **Panel de administración**
@@ -70,6 +71,8 @@ tests/
 ```
 
 **Resiliencia:** en producción el catálogo se sirve desde caché. Si Supabase falla, la página responde 503 y la caché sigue sirviendo la última versión buena.
+
+**Correos:** la tienda envía los correos de pedidos, reclamos y contacto con la API de Resend, después de responder al cliente (`event.waitUntil`), así que un fallo del proveedor nunca bloquea una compra. Los correos de cuenta (recuperar contraseña) los envía Supabase Auth por SMTP con la misma cuenta de Resend; la plantilla en español está en `supabase/templates/recovery.html`.
 
 **Imágenes:** se guardan en el bucket público `media` de Supabase Storage; la base de datos solo guarda la ruta relativa.
 
@@ -124,7 +127,7 @@ pnpm build
 pnpm exec wrangler deploy --secrets-file secretos.json   # primera vez
 ```
 
-`secretos.json` contiene `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_SUPABASE_SECRET_KEY` y, si quieres el botón de la cuenta demo, `NUXT_PUBLIC_DEMO_EMAIL` y `NUXT_PUBLIC_DEMO_PASSWORD`. **No lo subas al repositorio** y bórralo después. Luego define la URL pública:
+`secretos.json` contiene `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_SUPABASE_SECRET_KEY`, `NUXT_RESEND_API_KEY` (opcional, para los correos) y, si quieres el botón de la cuenta demo, `NUXT_PUBLIC_DEMO_EMAIL` y `NUXT_PUBLIC_DEMO_PASSWORD`. **No lo subas al repositorio** y bórralo después. Luego define la URL pública:
 
 ```bash
 pnpm exec wrangler secret put NUXT_PUBLIC_SITE_URL
@@ -161,7 +164,7 @@ Después de eso, **cada push a `master` se publica solo** (ver CI abajo). Para d
 - [x] Reinicio nocturno de la demo (pg_cron)
 - [ ] Pagos en modo prueba: Culqi o Izipay (tarjeta, Yape y Plin) y Mercado Pago
 - [ ] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
-- [ ] Correos transaccionales (confirmación de pedido y copia del reclamo)
+- [x] Correos transaccionales (confirmación de pedido, copia del reclamo y contacto)
 - [ ] Edición completa de productos, banners, preguntas frecuentes e imágenes en el panel
 - [x] Comparador de productos (misma categoría, hasta 4)
 - [ ] Aviso de reposición de stock ("Avísame cuando llegue")

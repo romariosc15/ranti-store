@@ -65,6 +65,9 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    // Server only: transactional emails through Resend (NUXT_RESEND_API_KEY).
+    // Empty = emails are logged instead of sent.
+    resendApiKey: '',
     public: {
       // Demo account (demo_admin role, read-only) shown on /login
       demoEmail: '',

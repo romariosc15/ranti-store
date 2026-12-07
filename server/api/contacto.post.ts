@@ -1,5 +1,5 @@
 import { serverSupabaseServiceRole } from '#supabase/server'
-import { contactSchema } from '~~/shared/schemas/contact'
+import { CONTACT_SUBJECTS, contactSchema } from '~~/shared/schemas/contact'
 import type { Database } from '~~/shared/types/database'
 
 // Stores a contact form message (managed from the admin panel)
@@ -32,6 +32,17 @@ export default defineEventHandler(async (event) => {
     console.error('[contacto]', error)
     throw createError({ statusCode: 500, message: 'No pudimos enviar tu mensaje, inténtalo de nuevo' })
   }
+
+  const email = input.email.toLowerCase()
+  inBackground(event, async () => {
+    if (!(await canEmail(db, 'contact_messages', email))) return
+    await sendEmail(event, email, contactReceivedEmail({
+      name: input.name,
+      subjectLabel: CONTACT_SUBJECTS.find(s => s.value === input.subject)?.label ?? input.subject,
+      message: input.message,
+      businessHours: useRuntimeConfig(event).public.businessHours,
+    }, storeInfo(event)))
+  })
 
   return { ok: true }
 })

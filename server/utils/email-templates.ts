@@ -1,0 +1,235 @@
+import { formatPEN } from '../../shared/utils/money'
+
+// Transactional email templates. Plain HTML with inline styles and tables,
+// the only layout email clients (Outlook, Gmail) render reliably. Every value
+// that comes from a customer goes through escapeHtml.
+
+export interface EmailContent {
+  subject: string
+  html: string
+  text: string
+}
+
+export interface StoreInfo {
+  siteUrl: string
+  companyName: string
+  companyRuc: string
+  companyAddress: string
+  contactEmail: string
+}
+
+const BLUE = '#2563eb'
+const NAVY = '#0b1b5c'
+const MUTED = '#475569'
+const BORDER = '#e2e8f0'
+
+const DEMO_NOTE = 'Ranti Store es una tienda de demostración: no se realizan cobros ni envíos reales.'
+
+export function escapeHtml(value: string | number | null | undefined): string {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&#39;')
+}
+
+const limaDate = new Intl.DateTimeFormat('es-PE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Lima' })
+
+export function formatLimaDate(iso: string): string {
+  return limaDate.format(new Date(iso))
+}
+
+function layout(store: StoreInfo, preheader: string, body: string): string {
+  return `<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:#f1f5fb;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+<span style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5fb;padding:24px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid ${BORDER};">
+<tr><td style="background:${NAVY};padding:20px 28px;">
+<a href="${escapeHtml(store.siteUrl)}" style="color:#ffffff;font-size:22px;font-weight:bold;text-decoration:none;">ranti<span style="color:#60a5fa;">.</span></a>
+</td></tr>
+<tr><td style="padding:28px;font-size:15px;line-height:1.6;">${body}</td></tr>
+<tr><td style="padding:20px 28px;border-top:1px solid ${BORDER};font-size:12px;line-height:1.5;color:${MUTED};">
+${escapeHtml(store.companyName)} · RUC ${escapeHtml(store.companyRuc)}<br>${escapeHtml(store.companyAddress)}<br>
+¿Dudas? Responde a este correo o escríbenos a ${escapeHtml(store.contactEmail)}.<br><br>${DEMO_NOTE}
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`
+}
+
+function heading(text: string): string {
+  return `<h1 style="margin:0 0 12px;font-size:22px;color:${NAVY};">${escapeHtml(text)}</h1>`
+}
+
+function button(href: string, label: string): string {
+  return `<p style="margin:24px 0 0;"><a href="${escapeHtml(href)}" style="display:inline-block;background:${BLUE};color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold;">${escapeHtml(label)}</a></p>`
+}
+
+function detailRows(rows: [string, string | null | undefined][]): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;border-collapse:collapse;font-size:14px;">${rows
+    .filter(([, value]) => value)
+    .map(([label, value]) => `<tr><td style="padding:6px 12px 6px 0;color:${MUTED};vertical-align:top;width:40%;">${escapeHtml(label)}</td><td style="padding:6px 0;vertical-align:top;white-space:pre-line;">${escapeHtml(value)}</td></tr>`)
+    .join('')}</table>`
+}
+
+function textRows(rows: [string, string | null | undefined][]): string {
+  return rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join('\n')
+}
+
+// ---------------------------------------------------------------------------
+// Order confirmation
+// ---------------------------------------------------------------------------
+
+export interface OrderEmailData {
+  number: number
+  customerName: string | null
+  createdAt: string
+  documentType: 'boleta' | 'factura'
+  documentNumber: string | null
+  items: { name: string, quantity: number, unitPriceCents: number }[]
+  subtotalCents: number
+  shippingCents: number
+  totalCents: number
+  address: { direccion?: string, distrito?: string, provincia?: string, departamento?: string }
+}
+
+export function orderConfirmationEmail(order: OrderEmailData, store: StoreInfo): EmailContent {
+  const name = order.customerName?.split(' ')[0] ?? ''
+  const address = [order.address.direccion, [order.address.distrito, order.address.provincia, order.address.departamento].filter(Boolean).join(', ')]
+    .filter(Boolean)
+    .join(' — ')
+  const shipping = order.shippingCents ? formatPEN(order.shippingCents) : 'Gratis'
+  const receipt = `${order.documentType === 'factura' ? 'Factura' : 'Boleta'}${order.documentNumber ? ` · ${order.documentType === 'factura' ? 'RUC' : 'DNI'} ${order.documentNumber}` : ''}`
+
+  const items = order.items
+    .map(i => `<tr><td style="padding:10px 0;border-bottom:1px solid ${BORDER};">${escapeHtml(i.name)}<br><span style="color:${MUTED};font-size:13px;">${i.quantity} × ${formatPEN(i.unitPriceCents)}</span></td><td align="right" style="padding:10px 0;border-bottom:1px solid ${BORDER};white-space:nowrap;">${formatPEN(i.unitPriceCents * i.quantity)}</td></tr>`)
+    .join('')
+
+  const totals = `<tr><td style="padding:8px 0 2px;color:${MUTED};">Subtotal</td><td align="right" style="padding:8px 0 2px;">${formatPEN(order.subtotalCents)}</td></tr>
+<tr><td style="padding:2px 0;color:${MUTED};">Envío</td><td align="right" style="padding:2px 0;">${shipping}</td></tr>
+<tr><td style="padding:8px 0 0;font-weight:bold;font-size:16px;">Total (IGV incluido)</td><td align="right" style="padding:8px 0 0;font-weight:bold;font-size:16px;">${formatPEN(order.totalCents)}</td></tr>`
+
+  const html = layout(store, `Pedido #${order.number} por ${formatPEN(order.totalCents)}`, `
+${heading(`¡Gracias por tu compra${name ? `, ${name}` : ''}!`)}
+<p style="margin:0;">Registramos tu pedido <strong>#${order.number}</strong> el ${escapeHtml(formatLimaDate(order.createdAt))}. Está <strong>pendiente de pago</strong>; te avisaremos cuando se confirme y cuando salga a reparto.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 0;border-collapse:collapse;font-size:14px;">${items}${totals}</table>
+${detailRows([['Comprobante', receipt], ['Dirección de entrega', address]])}
+${button(`${store.siteUrl}/productos`, 'Seguir comprando')}`)
+
+  const text = [
+    `¡Gracias por tu compra${name ? `, ${name}` : ''}!`,
+    `Registramos tu pedido #${order.number} el ${formatLimaDate(order.createdAt)}. Está pendiente de pago.`,
+    '',
+    ...order.items.map(i => `- ${i.name} (${i.quantity} × ${formatPEN(i.unitPriceCents)}): ${formatPEN(i.unitPriceCents * i.quantity)}`),
+    '',
+    `Subtotal: ${formatPEN(order.subtotalCents)}`,
+    `Envío: ${shipping}`,
+    `Total (IGV incluido): ${formatPEN(order.totalCents)}`,
+    '',
+    textRows([['Comprobante', receipt], ['Dirección de entrega', address]]),
+    '',
+    DEMO_NOTE,
+  ].join('\n')
+
+  return { subject: `Tu pedido #${order.number} en Ranti Store`, html, text }
+}
+
+// ---------------------------------------------------------------------------
+// Libro de Reclamaciones: copy of the complaint sheet for the consumer
+// ---------------------------------------------------------------------------
+
+export interface ComplaintEmailData {
+  code: string
+  createdAt: string
+  consumerName: string
+  documentType: string
+  documentNumber: string
+  address: string
+  phone: string | null
+  email: string
+  guardianName: string | null
+  itemType: 'producto' | 'servicio'
+  itemDescription: string
+  orderReference: string | null
+  claimedAmountCents: number | null
+  claimType: 'reclamo' | 'queja'
+  detail: string
+  consumerRequest: string
+  responseDays: number
+}
+
+export function complaintCopyEmail(c: ComplaintEmailData, store: StoreInfo): EmailContent {
+  const kind = c.claimType === 'reclamo' ? 'Reclamo' : 'Queja'
+  const rows: [string, string | null | undefined][] = [
+    ['Hoja de reclamación', c.code],
+    ['Fecha', formatLimaDate(c.createdAt)],
+    ['Proveedor', `${store.companyName} · RUC ${store.companyRuc}`],
+    ['Consumidor', c.consumerName],
+    ['Documento', `${c.documentType} ${c.documentNumber}`],
+    ['Domicilio', c.address],
+    ['Teléfono', c.phone],
+    ['Correo', c.email],
+    ['Padre, madre o apoderado', c.guardianName],
+    ['Bien contratado', `${c.itemType === 'producto' ? 'Producto' : 'Servicio'}: ${c.itemDescription}`],
+    ['Pedido', c.orderReference],
+    ['Monto reclamado', c.claimedAmountCents != null ? formatPEN(c.claimedAmountCents) : null],
+    ['Tipo', kind],
+    ['Detalle', c.detail],
+    ['Pedido del consumidor', c.consumerRequest],
+  ]
+
+  const html = layout(store, `Copia de tu hoja de reclamación ${c.code}`, `
+${heading('Recibimos tu hoja de reclamación')}
+<p style="margin:0;">Esta es la copia de tu ${kind.toLowerCase()} registrado en nuestro Libro de Reclamaciones virtual. Te responderemos en un plazo máximo de <strong>${c.responseDays} días hábiles</strong>.</p>
+${detailRows(rows)}
+<p style="margin:0;font-size:13px;color:${MUTED};">Reclamo: disconformidad relacionada con los productos o servicios. Queja: disconformidad no relacionada con los productos o servicios, o malestar respecto a la atención al público. La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI.</p>`)
+
+  const text = [
+    'Recibimos tu hoja de reclamación',
+    `Te responderemos en un plazo máximo de ${c.responseDays} días hábiles.`,
+    '',
+    textRows(rows),
+    '',
+    DEMO_NOTE,
+  ].join('\n')
+
+  return { subject: `Hoja de reclamación ${c.code} - Ranti Store`, html, text }
+}
+
+// ---------------------------------------------------------------------------
+// Contact form acknowledgement
+// ---------------------------------------------------------------------------
+
+export interface ContactEmailData {
+  name: string
+  subjectLabel: string
+  message: string
+  businessHours: string
+}
+
+export function contactReceivedEmail(m: ContactEmailData, store: StoreInfo): EmailContent {
+  const name = m.name.split(' ')[0]
+  const html = layout(store, 'Recibimos tu mensaje', `
+${heading(`Hola, ${name}`)}
+<p style="margin:0;">Recibimos tu mensaje y te responderemos lo antes posible. Nuestro horario de atención es ${escapeHtml(m.businessHours.charAt(0).toLowerCase() + m.businessHours.slice(1))}.</p>
+${detailRows([['Asunto', m.subjectLabel], ['Tu mensaje', m.message]])}
+${button(`${store.siteUrl}/preguntas-frecuentes`, 'Ver preguntas frecuentes')}`)
+
+  const text = [
+    `Hola, ${name}`,
+    'Recibimos tu mensaje y te responderemos lo antes posible.',
+    '',
+    textRows([['Asunto', m.subjectLabel], ['Tu mensaje', m.message]]),
+    '',
+    DEMO_NOTE,
+  ].join('\n')
+
+  return { subject: 'Recibimos tu mensaje - Ranti Store', html, text }
+}
