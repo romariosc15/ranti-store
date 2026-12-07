@@ -189,6 +189,7 @@ export type Database = {
           payment_provider: string | null
           payment_reference: string | null
           status_changed_at: string | null
+          stock_reserved: boolean
           created_at: string
         }
         Insert: never
