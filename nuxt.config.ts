@@ -11,18 +11,19 @@ const pageCache = { swr: true, maxAge: 600, integrity: BUILD_ID, group: `pages-$
 
 const isDev = process.env.NODE_ENV !== 'production'
 
-// Content Security Policy: only our own domain and Supabase (API, Auth,
-// Storage). Nuxt writes the page data in inline scripts, so 'unsafe-inline'
+// Content Security Policy: only our own domain, Supabase (API, Auth,
+// Storage) and Cloudflare Turnstile (CAPTCHA). Nuxt writes the page data in inline scripts, so 'unsafe-inline'
 // stays for scripts and styles; everything else is locked down. In development
 // Vite also needs eval and its WebSocket for hot reload.
 const csp = [
   `default-src 'self'`,
-  `script-src 'self' 'unsafe-inline'${isDev ? ` 'unsafe-eval'` : ''}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? ` 'unsafe-eval'` : ''}`,
   `style-src 'self' 'unsafe-inline'`,
   `img-src 'self' data: blob: https://*.supabase.co`,
   `font-src 'self' data:`,
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.iconify.design${isDev ? ' ws: http://localhost:*' : ''}`,
-  `frame-src 'none'`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.iconify.design https://challenges.cloudflare.com${isDev ? ' ws: http://localhost:*' : ''}`,
+  // Turnstile (CAPTCHA) runs in an iframe from Cloudflare
+  `frame-src https://challenges.cloudflare.com`,
   `frame-ancestors 'none'`,
   `object-src 'none'`,
   `base-uri 'self'`,
@@ -105,6 +106,10 @@ export default defineNuxtConfig({
       // Demo account (demo_admin role, read-only) shown on /login
       demoEmail: '',
       demoPassword: '',
+      // Cloudflare Turnstile site key (NUXT_PUBLIC_TURNSTILE_SITE_KEY) for the
+      // login and password recovery CAPTCHA. Empty = no CAPTCHA. The secret key
+      // only goes in Supabase (Authentication → Attack Protection).
+      turnstileSiteKey: '',
       // Contact info shown in the header, footer and floating button (empty = hidden)
       whatsappNumber: '', // international format without "+", e.g. 51987654321
       contactPhone: '',
