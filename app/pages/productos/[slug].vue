@@ -230,7 +230,15 @@ useSchemaOrg([
             </p>
           </div>
 
-          <AddToCart :product="p" />
+          <AddToCart
+            v-if="p.stock > 0"
+            :product="p"
+          />
+          <BackInStockForm
+            v-else
+            :product-id="p.id"
+            :product-name="p.name"
+          />
           <CompareButton :product="p" />
 
           <ul class="grid sm:grid-cols-2 gap-3">

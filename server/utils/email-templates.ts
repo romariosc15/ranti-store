@@ -300,3 +300,41 @@ ${button(`${store.siteUrl}/admin/reclamos`, 'Ver en el panel')}`)
     text: [`${title} en el Libro de Reclamaciones`, `Plazo: ${c.responseDays} días hábiles.`, '', textRows(rows), '', `Panel: ${store.siteUrl}/admin/reclamos`].join('\n'),
   }
 }
+
+// ---------------------------------------------------------------------------
+// "Avísame cuando llegue": the product is back in stock
+// ---------------------------------------------------------------------------
+
+export interface BackInStockData {
+  name: string
+  slug: string
+  priceCents: number
+  imageUrl: string | null
+}
+
+export function backInStockEmail(p: BackInStockData, store: StoreInfo): EmailContent {
+  const url = `${store.siteUrl}/productos/${encodeURIComponent(p.slug)}`
+  const image = p.imageUrl
+    ? `<p style="margin:20px 0 0;text-align:center;"><img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" width="240" style="max-width:100%;height:auto;border-radius:8px;"></p>`
+    : ''
+
+  const html = layout(store, `${p.name} volvió a estar disponible`, `
+${heading('¡Ya llegó!')}
+<p style="margin:0;">El producto que esperabas volvió a tener stock. Las unidades son limitadas, así que te recomendamos no esperar mucho.</p>
+${image}
+<p style="margin:16px 0 0;text-align:center;font-size:17px;font-weight:bold;">${escapeHtml(p.name)}</p>
+<p style="margin:4px 0 0;text-align:center;font-size:17px;color:${BLUE};font-weight:bold;">${formatPEN(p.priceCents)}</p>
+<div style="text-align:center;">${button(url, 'Ver producto')}</div>
+<p style="margin:24px 0 0;font-size:13px;color:${MUTED};">Recibes este correo porque pediste que te avisáramos. Es el único aviso que te enviaremos por este producto.</p>`)
+
+  const text = [
+    '¡Ya llegó!',
+    `${p.name} volvió a tener stock: ${formatPEN(p.priceCents)}.`,
+    `Míralo aquí: ${url}`,
+    '',
+    'Es el único aviso que te enviaremos por este producto.',
+    DEMO_NOTE,
+  ].join('\n')
+
+  return { subject: `${p.name} ya está disponible - Ranti Store`, html, text }
+}

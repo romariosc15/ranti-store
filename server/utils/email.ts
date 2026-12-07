@@ -8,13 +8,18 @@ export const EMAIL_FROM = 'Ranti Store <no-reply@ranti.jaimesarmiento.dev>'
 /** Most emails one address can receive per hour from the same form. */
 export const EMAILS_PER_HOUR = 3
 
+/** Made-up domain of sample orders and E2E tests: never emailed. */
+export function isTestAddress(email: string): boolean {
+  return email.endsWith('@ejemplo.pe')
+}
+
 /**
  * Sends an email through the Resend API. Never throws: a failed email must
  * not break the order, complaint or message it belongs to. Without an API key
  * (local development without one) it only logs what would be sent.
  */
 export async function sendEmail(
-  event: H3Event,
+  event: H3Event | undefined, // undefined in scheduled tasks
   to: string,
   content: EmailContent,
   options: { replyTo?: string } = {},
@@ -23,7 +28,7 @@ export async function sendEmail(
 
   // Sample orders and E2E tests use this made-up domain: sending there would
   // only bounce and hurt the sender reputation
-  if (to.endsWith('@ejemplo.pe')) {
+  if (isTestAddress(to)) {
     console.info(`[email] Dirección de prueba, no se envía "${content.subject}"`)
     return false
   }
@@ -74,10 +79,10 @@ export function inBackground(event: H3Event, task: () => Promise<unknown>) {
 }
 
 /** Seller details printed in every email footer. */
-export function storeInfo(event: H3Event): StoreInfo {
+export function storeInfo(event?: H3Event): StoreInfo {
   const config = useRuntimeConfig(event).public
   return {
-    siteUrl: (config.siteUrl || getRequestURL(event).origin).replace(/\/$/, ''),
+    siteUrl: (config.siteUrl || (event ? getRequestURL(event).origin : '')).replace(/\/$/, ''),
     companyName: config.companyName,
     companyRuc: config.companyRuc,
     companyAddress: config.companyAddress,

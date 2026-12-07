@@ -99,6 +99,12 @@ export default defineNuxtConfig({
     cloudflare: {
       nodeCompat: true,
     },
+    // Scheduled tasks (server/tasks). Cloudflare fires the cron declared in
+    // wrangler.jsonc and Nitro runs the tasks bound to that same expression.
+    experimental: { tasks: true },
+    scheduledTasks: {
+      '*/15 * * * *': ['stock:notify'],
+    },
   },
 
   typescript: {

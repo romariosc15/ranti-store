@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  backInStockEmail,
   complaintCopyEmail,
   contactReceivedEmail,
   escapeHtml,
@@ -134,5 +135,24 @@ describe('store notifications', () => {
     }, store)
     expect(email.subject).toBe('Nueva queja R-2026-000002 - Luis Ramos')
     expect(email.text).toContain('Plazo: 15 días hábiles.')
+  })
+})
+
+describe('backInStockEmail', () => {
+  const email = backInStockEmail({
+    name: 'Inti Power 20000',
+    slug: 'inti-power-20000',
+    priceCents: 14900,
+    imageUrl: 'https://cdn.ejemplo.pe/power.jpg',
+  }, store)
+
+  it('links to the product page with its price', () => {
+    expect(email.subject).toBe('Inti Power 20000 ya está disponible - Ranti Store')
+    expect(email.html).toContain('https://ranti.jaimesarmiento.dev/productos/inti-power-20000')
+    expect(plain(email.text)).toContain('S/ 149.00')
+  })
+
+  it('says it is the only notice for that product', () => {
+    expect(email.text).toContain('único aviso')
   })
 })
