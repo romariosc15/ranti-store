@@ -13,10 +13,17 @@ watch(user, () => {
 </script>
 
 <template>
-  <p
-    class="text-center text-muted"
+  <div
+    class="flex min-h-[60vh] flex-col items-center justify-center gap-4"
     role="status"
   >
-    Ingresando…
-  </p>
+    <UIcon
+      name="i-lucide-loader-circle"
+      class="size-10 animate-spin text-primary"
+      aria-hidden="true"
+    />
+    <p class="text-muted">
+      Ingresando…
+    </p>
+  </div>
 </template>

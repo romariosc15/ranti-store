@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
 
-definePageMeta({ layout: 'admin', middleware: 'staff' })
+definePageMeta({ layout: 'admin', middleware: 'staff', title: 'Productos' })
 useSeoMeta({ title: 'Productos' })
 
 const client = useSupabaseClient()
@@ -39,9 +39,6 @@ async function togglePublished(row: Row) {
 
 <template>
   <div class="space-y-6">
-    <h1 class="text-2xl font-bold">
-      Productos
-    </h1>
     <UTable
       :data="products ?? []"
       :columns="columns"

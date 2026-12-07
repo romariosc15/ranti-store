@@ -72,6 +72,14 @@ function useDemo() {
           label="Contraseña"
           name="password"
         >
+          <template #hint>
+            <ULink
+              to="/recuperar"
+              class="text-sm text-primary hover:underline"
+            >
+              ¿Olvidaste tu contraseña?
+            </ULink>
+          </template>
           <UInput
             v-model="state.password"
             type="password"

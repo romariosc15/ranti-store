@@ -22,9 +22,11 @@ Tienda virtual de tecnología para Perú y Latinoamérica, hecha con **Nuxt 4 + 
 - Newsletter, botón de WhatsApp y modo claro / oscuro
 
 **Panel de administración**
-- Dashboard de ventas: ingresos, pedidos, ticket promedio, clientes, ventas por día y productos más vendidos
+- Dashboard de ventas: ingresos, pedidos, ticket promedio y clientes comparados con el periodo anterior, ventas por día, productos más vendidos, pedidos recientes y alertas de stock bajo
+- **Pedidos:** lista con búsqueda y filtro por estado, detalle con comprobante, envío y pago, y cambio de estado con reglas en la base de datos (el stock se descuenta al confirmar el pago y vuelve si se cancela antes del envío)
 - Productos (publicar u ocultar), mensajes de contacto y reclamos con el plazo legal de 15 días hábiles calculado
 - Roles: `admin` (control total) y `demo_admin` (solo lectura)
+- Recuperación de contraseña por correo (`/recuperar` → `/nueva-clave`); la cuenta demo no puede cambiar la suya
 
 **Calidad**
 - SEO: SSR, sitemap con productos, `robots.txt`, datos estructurados (Product, Offer, Breadcrumb, FAQPage)
