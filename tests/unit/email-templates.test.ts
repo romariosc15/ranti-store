@@ -4,6 +4,8 @@ import {
   contactReceivedEmail,
   escapeHtml,
   orderConfirmationEmail,
+  staffComplaintNotification,
+  staffContactNotification,
   type StoreInfo,
 } from '../../server/utils/email-templates'
 
@@ -15,7 +17,7 @@ const store: StoreInfo = {
   companyName: 'Ranti Store S.A.C.',
   companyRuc: '20123456789',
   companyAddress: 'Av. Ejemplo 123, Miraflores',
-  contactEmail: 'hola@ranti.pe',
+  contactEmail: 'contact@ranti.jaimesarmiento.dev',
 }
 
 describe('escapeHtml', () => {
@@ -103,5 +105,34 @@ describe('contactReceivedEmail', () => {
     expect(email.text).toContain('Hola, Ana')
     expect(email.html).toContain('¿Tienen la laptop en stock?')
     expect(email.html).toContain('lunes a sábado')
+  })
+})
+
+describe('store notifications', () => {
+  it('summarizes a contact message with a link to the panel', () => {
+    const email = staffContactNotification({
+      name: 'Ana Quispe',
+      email: 'ana@correo.pe',
+      phone: '987654321',
+      subjectLabel: 'Consulta de ventas',
+      message: '¿Tienen stock?',
+    }, store)
+    expect(email.subject).toBe('Nuevo mensaje: Consulta de ventas - Ana Quispe')
+    expect(email.html).toContain('ana@correo.pe')
+    expect(email.text).toContain('https://ranti.jaimesarmiento.dev/admin/mensajes')
+  })
+
+  it('reminds the legal deadline for a complaint', () => {
+    const email = staffComplaintNotification({
+      code: 'R-2026-000002',
+      claimType: 'queja',
+      consumerName: 'Luis Ramos',
+      email: 'luis@correo.pe',
+      itemDescription: 'Atención en tienda',
+      detail: 'Demoraron en responder.',
+      responseDays: 15,
+    }, store)
+    expect(email.subject).toBe('Nueva queja R-2026-000002 - Luis Ramos')
+    expect(email.text).toContain('Plazo: 15 días hábiles.')
   })
 })

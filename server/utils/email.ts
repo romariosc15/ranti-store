@@ -13,7 +13,12 @@ export const EMAILS_PER_HOUR = 3
  * not break the order, complaint or message it belongs to. Without an API key
  * (local development without one) it only logs what would be sent.
  */
-export async function sendEmail(event: H3Event, to: string, content: EmailContent): Promise<boolean> {
+export async function sendEmail(
+  event: H3Event,
+  to: string,
+  content: EmailContent,
+  options: { replyTo?: string } = {},
+): Promise<boolean> {
   const { resendApiKey, public: { contactEmail } } = useRuntimeConfig(event)
 
   // Sample orders and E2E tests use this made-up domain: sending there would
@@ -38,7 +43,8 @@ export async function sendEmail(event: H3Event, to: string, content: EmailConten
       body: JSON.stringify({
         from: EMAIL_FROM,
         to: [to],
-        reply_to: contactEmail || undefined,
+        // Customers reply to the store; store notifications reply to the customer
+        reply_to: options.replyTo ?? (contactEmail || undefined),
         subject: content.subject,
         html: content.html,
         text: content.text,

@@ -233,3 +233,70 @@ ${button(`${store.siteUrl}/preguntas-frecuentes`, 'Ver preguntas frecuentes')}`)
 
   return { subject: 'Recibimos tu mensaje - Ranti Store', html, text }
 }
+
+// ---------------------------------------------------------------------------
+// Notifications for the store (sent to the contact address)
+// ---------------------------------------------------------------------------
+
+export interface StaffContactData {
+  name: string
+  email: string
+  phone: string | null
+  subjectLabel: string
+  message: string
+}
+
+export function staffContactNotification(m: StaffContactData, store: StoreInfo): EmailContent {
+  const rows: [string, string | null | undefined][] = [
+    ['Nombre', m.name],
+    ['Correo', m.email],
+    ['Celular', m.phone],
+    ['Asunto', m.subjectLabel],
+    ['Mensaje', m.message],
+  ]
+  const html = layout(store, `${m.subjectLabel}: ${m.name}`, `
+${heading('Nuevo mensaje de contacto')}
+<p style="margin:0;">Responde a este correo para contestarle directamente a ${escapeHtml(m.name)}.</p>
+${detailRows(rows)}
+${button(`${store.siteUrl}/admin/mensajes`, 'Ver en el panel')}`)
+
+  return {
+    subject: `Nuevo mensaje: ${m.subjectLabel} - ${m.name}`,
+    html,
+    text: ['Nuevo mensaje de contacto', '', textRows(rows), '', `Panel: ${store.siteUrl}/admin/mensajes`].join('\n'),
+  }
+}
+
+export interface StaffComplaintData {
+  code: string
+  claimType: 'reclamo' | 'queja'
+  consumerName: string
+  email: string
+  itemDescription: string
+  detail: string
+  responseDays: number
+}
+
+export function staffComplaintNotification(c: StaffComplaintData, store: StoreInfo): EmailContent {
+  const kind = c.claimType === 'reclamo' ? 'Reclamo' : 'Queja'
+  const title = c.claimType === 'reclamo' ? 'Nuevo reclamo' : 'Nueva queja'
+  const rows: [string, string | null | undefined][] = [
+    ['Hoja', c.code],
+    ['Tipo', kind],
+    ['Consumidor', c.consumerName],
+    ['Correo', c.email],
+    ['Bien contratado', c.itemDescription],
+    ['Detalle', c.detail],
+  ]
+  const html = layout(store, `${kind} ${c.code} de ${c.consumerName}`, `
+${heading(`${title} en el Libro de Reclamaciones`)}
+<p style="margin:0;">El plazo legal para responder es de <strong>${c.responseDays} días hábiles</strong>.</p>
+${detailRows(rows)}
+${button(`${store.siteUrl}/admin/reclamos`, 'Ver en el panel')}`)
+
+  return {
+    subject: `${title} ${c.code} - ${c.consumerName}`,
+    html,
+    text: [`${title} en el Libro de Reclamaciones`, `Plazo: ${c.responseDays} días hábiles.`, '', textRows(rows), '', `Panel: ${store.siteUrl}/admin/reclamos`].join('\n'),
+  }
+}

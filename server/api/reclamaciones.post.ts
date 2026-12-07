@@ -49,6 +49,16 @@ export default defineEventHandler(async (event): Promise<ComplaintResult> => {
   const email = input.email.toLowerCase()
   inBackground(event, async () => {
     if (!(await canEmail(db, 'complaints', email))) return
+    const store = storeInfo(event)
+    await sendEmail(event, store.contactEmail, staffComplaintNotification({
+      code: data.code,
+      claimType: input.claimType,
+      consumerName: input.consumerName,
+      email,
+      itemDescription: input.itemDescription,
+      detail: input.detail,
+      responseDays: COMPLAINT_RESPONSE_DAYS,
+    }, store), { replyTo: email })
     await sendEmail(event, email, complaintCopyEmail({
       code: data.code,
       createdAt: data.created_at,

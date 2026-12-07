@@ -34,14 +34,26 @@ export default defineEventHandler(async (event) => {
   }
 
   const email = input.email.toLowerCase()
+  const subjectLabel = CONTACT_SUBJECTS.find(s => s.value === input.subject)?.label ?? input.subject
   inBackground(event, async () => {
     if (!(await canEmail(db, 'contact_messages', email))) return
-    await sendEmail(event, email, contactReceivedEmail({
-      name: input.name,
-      subjectLabel: CONTACT_SUBJECTS.find(s => s.value === input.subject)?.label ?? input.subject,
-      message: input.message,
-      businessHours: useRuntimeConfig(event).public.businessHours,
-    }, storeInfo(event)))
+    const store = storeInfo(event)
+    await Promise.all([
+      sendEmail(event, email, contactReceivedEmail({
+        name: input.name,
+        subjectLabel,
+        message: input.message,
+        businessHours: useRuntimeConfig(event).public.businessHours,
+      }, store)),
+      // Notice for the store: replying to it answers the customer
+      sendEmail(event, store.contactEmail, staffContactNotification({
+        name: input.name,
+        email,
+        phone: input.phone || null,
+        subjectLabel,
+        message: input.message,
+      }, store), { replyTo: email }),
+    ])
   })
 
   return { ok: true }
