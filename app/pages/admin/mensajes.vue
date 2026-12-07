@@ -2,7 +2,7 @@
 import { CONTACT_SUBJECTS } from '~~/shared/schemas/contact'
 import type { Tables } from '~~/shared/types/database'
 
-definePageMeta({ layout: 'admin', middleware: 'staff' })
+definePageMeta({ layout: 'admin', middleware: 'staff', title: 'Mensajes de contacto' })
 useSeoMeta({ title: 'Mensajes' })
 
 type Message = Tables<'contact_messages'>
@@ -48,9 +48,9 @@ async function open(message: Message) {
 <template>
   <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-bold">
-        Mensajes de contacto
-      </h1>
+      <p class="text-sm text-muted">
+        Consultas enviadas desde la página de contacto.
+      </p>
       <UBadge
         v-if="pending"
         color="error"

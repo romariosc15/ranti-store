@@ -173,6 +173,7 @@ export type Database = {
       orders: {
         Row: {
           id: string
+          number: number
           user_id: string | null
           email: string
           customer_name: string | null
@@ -187,6 +188,7 @@ export type Database = {
           total_cents: number
           payment_provider: string | null
           payment_reference: string | null
+          status_changed_at: string | null
           created_at: string
         }
         Insert: never
@@ -214,6 +216,10 @@ export type Database = {
       is_admin: { Args: Record<string, never>, Returns: boolean }
       is_staff: { Args: Record<string, never>, Returns: boolean }
       admin_kpis: {
+        Args: { days?: number }
+        Returns: { revenue_cents: number, orders_count: number, avg_ticket_cents: number, customers_count: number }[]
+      }
+      admin_kpis_previous: {
         Args: { days?: number }
         Returns: { revenue_cents: number, orders_count: number, avg_ticket_cents: number, customers_count: number }[]
       }

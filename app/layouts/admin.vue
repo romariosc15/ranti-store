@@ -1,14 +1,36 @@
 <script setup lang="ts">
+import type { NavigationMenuItem } from '@nuxt/ui'
+import { countOpenOrders } from '~/services/orders'
+
 const supabase = useSupabaseClient()
+const user = useSupabaseUser()
+const route = useRoute()
 const { isReadOnly } = useStaff()
 
-const links = [
-  { label: 'Dashboard', icon: 'i-lucide-chart-line', to: '/admin' },
-  { label: 'Productos', icon: 'i-lucide-package', to: '/admin/productos' },
-  { label: 'Mensajes', icon: 'i-lucide-inbox', to: '/admin/mensajes' },
-  { label: 'Reclamos', icon: 'i-lucide-book-open-text', to: '/admin/reclamos' },
-  { label: 'Ver tienda', icon: 'i-lucide-store', to: '/' },
-]
+// Orders waiting for payment confirmation or shipping
+const { data: openOrders } = await useAsyncData('admin-open-orders', () => countOpenOrders(supabase), {
+  default: () => 0,
+  watch: [() => route.path],
+})
+
+const links = computed<NavigationMenuItem[][]>(() => [
+  [
+    { label: 'Dashboard', icon: 'i-lucide-chart-line', to: '/admin', exact: true },
+    {
+      label: 'Pedidos',
+      icon: 'i-lucide-receipt',
+      to: '/admin/pedidos',
+      badge: openOrders.value ? { label: String(openOrders.value), color: 'warning', variant: 'soft' } : undefined,
+    },
+    { label: 'Productos', icon: 'i-lucide-package', to: '/admin/productos' },
+  ],
+  [
+    { label: 'Mensajes', icon: 'i-lucide-inbox', to: '/admin/mensajes' },
+    { label: 'Reclamos', icon: 'i-lucide-book-open-text', to: '/admin/reclamos' },
+  ],
+])
+
+const title = computed(() => String(route.meta.title ?? 'Panel'))
 
 async function logout() {
   await supabase.auth.signOut()
@@ -17,44 +39,121 @@ async function logout() {
 </script>
 
 <template>
-  <div class="min-h-screen md:grid md:grid-cols-[240px_1fr]">
+  <UDashboardGroup unit="rem">
     <a
       href="#contenido"
       class="skip-link"
     >Saltar al contenido</a>
 
-    <aside class="border-b md:border-b-0 md:border-r border-default p-4 space-y-6">
-      <p class="font-bold text-lg">
-        Ranti <span class="text-primary">Admin</span>
-      </p>
-      <UNavigationMenu
-        :items="links"
-        orientation="vertical"
-        aria-label="Panel de administración"
-      />
-      <UButton
-        variant="ghost"
-        color="neutral"
-        icon="i-lucide-log-out"
-        label="Cerrar sesión"
-        @click="logout"
-      />
-    </aside>
-
-    <main
-      id="contenido"
-      tabindex="-1"
-      class="p-6 space-y-6"
+    <UDashboardSidebar
+      collapsible
+      :ui="{ footer: 'border-t border-default' }"
+      :menu="{ title: 'Menú del panel' }"
     >
-      <UAlert
-        v-if="isReadOnly"
-        icon="i-lucide-eye"
-        color="info"
-        variant="soft"
-        title="Modo demostración"
-        description="Puedes ver todo el panel, pero los cambios están desactivados."
-      />
-      <slot />
-    </main>
-  </div>
+      <template #header="{ collapsed }">
+        <NuxtLink
+          to="/admin"
+          class="flex items-center gap-2 px-1"
+          aria-label="Ranti Admin, ir al dashboard"
+        >
+          <RantiLogo v-if="!collapsed" />
+          <span
+            v-else
+            class="grid size-8 place-items-center rounded-lg bg-primary text-sm font-bold text-white"
+            aria-hidden="true"
+          >R</span>
+          <UBadge
+            v-if="!collapsed"
+            label="Admin"
+            variant="subtle"
+            size="sm"
+          />
+        </NuxtLink>
+      </template>
+
+      <template #default="{ collapsed }">
+        <nav aria-label="Panel de administración">
+          <UNavigationMenu
+            v-for="(group, i) in links"
+            :key="i"
+            :items="group"
+            :collapsed="collapsed"
+            orientation="vertical"
+            tooltip
+            :class="i > 0 ? 'mt-4 border-t border-default pt-4' : ''"
+          />
+        </nav>
+      </template>
+
+      <template #footer="{ collapsed }">
+        <div class="w-full space-y-1">
+          <UButton
+            to="/"
+            target="_blank"
+            icon="i-lucide-store"
+            :label="collapsed ? undefined : 'Ver tienda'"
+            :aria-label="collapsed ? 'Ver tienda' : undefined"
+            color="neutral"
+            variant="ghost"
+            block
+            :class="collapsed ? '' : 'justify-start'"
+          />
+          <UButton
+            icon="i-lucide-log-out"
+            :label="collapsed ? undefined : 'Cerrar sesión'"
+            :aria-label="collapsed ? 'Cerrar sesión' : undefined"
+            color="neutral"
+            variant="ghost"
+            block
+            :class="collapsed ? '' : 'justify-start'"
+            @click="logout"
+          />
+        </div>
+      </template>
+    </UDashboardSidebar>
+
+    <UDashboardPanel id="admin">
+      <template #header>
+        <UDashboardNavbar
+          :title="title"
+          :as="{ title: 'h1' }"
+        >
+          <template #right>
+            <UColorModeButton />
+            <UTooltip
+              v-if="user?.email"
+              :text="user.email"
+            >
+              <UAvatar
+                :alt="user.email"
+                size="sm"
+              />
+            </UTooltip>
+          </template>
+        </UDashboardNavbar>
+        <div
+          v-if="isReadOnly"
+          class="border-b border-default bg-warning/10 px-4 py-2 text-sm text-warning sm:px-6"
+          role="note"
+        >
+          <UIcon
+            name="i-lucide-eye"
+            class="mr-1 size-4 align-[-3px]"
+            aria-hidden="true"
+          />
+          Cuenta demo: puedes ver todo el panel, pero los cambios están desactivados.
+        </div>
+      </template>
+
+      <template #body>
+        <main
+          id="contenido"
+          tabindex="-1"
+          class="space-y-6 outline-none"
+        >
+          <slot />
+        </main>
+      </template>
+    </UDashboardPanel>
+  </UDashboardGroup>
 </template>

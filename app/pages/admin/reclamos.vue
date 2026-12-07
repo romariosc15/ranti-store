@@ -2,7 +2,7 @@
 import { COMPLAINT_RESPONSE_DAYS } from '~~/shared/schemas/complaint'
 import type { Tables } from '~~/shared/types/database'
 
-definePageMeta({ layout: 'admin', middleware: 'staff' })
+definePageMeta({ layout: 'admin', middleware: 'staff', title: 'Libro de Reclamaciones' })
 useSeoMeta({ title: 'Libro de Reclamaciones' })
 
 type Complaint = Tables<'complaints'>
@@ -72,9 +72,6 @@ async function save(status: Status) {
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-bold">
-        Libro de Reclamaciones
-      </h1>
       <p class="text-sm text-muted">
         Plazo legal de respuesta: {{ COMPLAINT_RESPONSE_DAYS }} días hábiles.
       </p>
