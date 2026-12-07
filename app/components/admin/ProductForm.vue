@@ -7,8 +7,8 @@ import {
   removeProductImages,
   updateProduct,
   uploadProductImage,
-  validateImageFile,
 } from '~/services/admin-products'
+import { validateImageFile } from '~/services/media'
 import {
   MAX_PRODUCT_IMAGES,
   MAX_PRODUCT_SPECS,

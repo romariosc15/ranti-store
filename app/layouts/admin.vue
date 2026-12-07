@@ -23,6 +23,8 @@ const links = computed<NavigationMenuItem[][]>(() => [
       badge: openOrders.value ? { label: String(openOrders.value), color: 'warning', variant: 'soft' } : undefined,
     },
     { label: 'Productos', icon: 'i-lucide-package', to: '/admin/productos' },
+    { label: 'Banners', icon: 'i-lucide-gallery-horizontal', to: '/admin/contenido/banners' },
+    { label: 'Preguntas frecuentes', icon: 'i-lucide-circle-help', to: '/admin/contenido/preguntas' },
   ],
   [
     { label: 'Mensajes', icon: 'i-lucide-inbox', to: '/admin/mensajes' },

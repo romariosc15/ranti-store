@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Tables } from '~~/shared/types/database'
-import { MAX_IMAGE_BYTES, type ProductRecord } from '~~/shared/schemas/product'
+import type { ProductRecord } from '~~/shared/schemas/product'
 import { LOW_STOCK_THRESHOLD } from './analytics'
+import { removeMediaImages, uploadMediaImage } from './media'
 
 type Client = SupabaseClient<Database>
 
@@ -94,62 +95,11 @@ export async function deleteProduct(client: Client, id: number, images: string[]
   await removeProductImages(client, images)
 }
 
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
-const MAX_IMAGE_SIDE = 1600
-
-export function validateImageFile(file: File): string | null {
-  if (!IMAGE_TYPES.includes(file.type)) return `${file.name}: usa JPG, PNG, WebP o AVIF`
-  if (file.size > MAX_IMAGE_BYTES * 4) return `${file.name}: la imagen pesa más de 20 MB`
-  return null
+/** Uploads a product photo (max 1600 px, WebP) to media/products/. */
+export function uploadProductImage(client: Client, file: File, slug: string): Promise<string> {
+  return uploadMediaImage(client, file, 'products', slug || 'producto')
 }
 
-/**
- * Shrinks the photo to at most 1600 px and converts it to WebP in the browser
- * (smaller files, same format for the whole catalog). If the browser cannot
- * do it, the original file is uploaded.
- */
-async function toWebp(file: File): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file)
-    const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(bitmap.width * scale)
-    canvas.height = Math.round(bitmap.height * scale)
-    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-    bitmap.close()
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', 0.85))
-    if (blob && blob.type === 'image/webp') return blob
-  }
-  catch {
-    // Fall back to the original file
-  }
-  return file
-}
-
-/** Uploads a photo to Storage and returns its path inside the "media" bucket. */
-export async function uploadProductImage(client: Client, file: File, slug: string): Promise<string> {
-  const blob = await toWebp(file)
-  if (blob.size > MAX_IMAGE_BYTES) throw new Error(`${file.name}: pesa más de 5 MB incluso optimizada`)
-  const ext = blob.type === 'image/webp' ? 'webp' : (file.name.split('.').pop()?.toLowerCase() ?? 'jpg')
-  const base = slug || 'producto'
-  const path = `products/${base}-${crypto.randomUUID().slice(0, 8)}.${ext}`
-  const { error } = await client.storage.from('media').upload(path, blob, {
-    contentType: blob.type || file.type,
-    cacheControl: '31536000',
-    upsert: false,
-  })
-  if (error) {
-    throw new Error(/row-level security|unauthorized|403/i.test(error.message)
-      ? 'No tienes permiso para subir fotos'
-      : `${file.name}: ${error.message}`)
-  }
-  return path
-}
-
-/** Removes product photos from Storage (absolute URLs from elsewhere are skipped). */
-export async function removeProductImages(client: Client, paths: string[]) {
-  const own = paths.filter(p => p.startsWith('products/'))
-  if (!own.length) return
-  const { error } = await client.storage.from('media').remove(own)
-  if (error) console.warn('[admin-products] could not remove images', error.message)
+export function removeProductImages(client: Client, paths: string[]) {
+  return removeMediaImages(client, paths, 'products')
 }
