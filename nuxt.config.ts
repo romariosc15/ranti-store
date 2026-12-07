@@ -17,11 +17,11 @@ const isDev = process.env.NODE_ENV !== 'production'
 // Vite also needs eval and its WebSocket for hot reload.
 const csp = [
   `default-src 'self'`,
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? ` 'unsafe-eval'` : ''}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com${isDev ? ` 'unsafe-eval'` : ''}`,
   `style-src 'self' 'unsafe-inline'`,
   `img-src 'self' data: blob: https://*.supabase.co`,
   `font-src 'self' data:`,
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.iconify.design https://challenges.cloudflare.com${isDev ? ' ws: http://localhost:*' : ''}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.iconify.design https://challenges.cloudflare.com https://cloudflareinsights.com${isDev ? ' ws: http://localhost:*' : ''}`,
   // Turnstile (CAPTCHA) runs in an iframe from Cloudflare
   `frame-src https://challenges.cloudflare.com`,
   `frame-ancestors 'none'`,
