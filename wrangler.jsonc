@@ -27,6 +27,13 @@
   ],
   // Every 15 minutes: back-in-stock emails (nitro.scheduledTasks in nuxt.config.ts)
   "triggers": { "crons": ["*/15 * * * *"] },
+  // Public values only (they end up in the page HTML). Plain-text variables
+  // must live here: `wrangler deploy` removes the ones set only in the
+  // dashboard. Secrets (wrangler secret put) are kept.
+  "vars": {
+    // Cloudflare Turnstile site key (CAPTCHA on /login and /recuperar)
+    "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAAGlCrm7imI45FsYG"
+  },
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true }
