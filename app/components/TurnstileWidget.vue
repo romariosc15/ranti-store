@@ -13,10 +13,11 @@ declare global {
 }
 
 const token = defineModel<string>({ default: '' })
+/** True when the widget cannot run (bad key, blocked script, network). */
+const failed = defineModel<boolean>('failed', { default: false })
 
 const siteKey = useRuntimeConfig().public.turnstileSiteKey as string
 const container = useTemplateRef<HTMLDivElement>('container')
-const failed = ref(false)
 let widgetId: string | undefined
 
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
@@ -90,7 +91,7 @@ defineExpose({ reset })
       class="text-sm text-error"
       role="alert"
     >
-      No pudimos verificar que no eres un robot. Recarga la página e inténtalo de nuevo.
+      No pudimos cargar la verificación anti-robots. Recarga la página; si sigue fallando, intenta ingresar igual.
     </p>
   </div>
 </template>

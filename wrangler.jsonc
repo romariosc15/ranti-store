@@ -32,7 +32,7 @@
   // dashboard. Secrets (wrangler secret put) are kept.
   "vars": {
     // Cloudflare Turnstile site key (CAPTCHA on /login and /recuperar)
-    "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAAGlCrm7imI45FsYG"
+    "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGlCrm7imI45FsYG"
   },
   "workers_dev": true,
   "preview_urls": false,

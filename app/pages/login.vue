@@ -20,6 +20,9 @@ const loading = ref(false)
 // CAPTCHA (only when a Turnstile site key is configured)
 const captchaEnabled = Boolean(config.public.turnstileSiteKey)
 const captchaToken = ref('')
+// If the widget itself fails, submitting stays possible: Supabase still
+// rejects the attempt when CAPTCHA protection is on
+const captchaFailed = ref(false)
 const captcha = useTemplateRef<{ reset: () => void }>('captcha')
 const hasDemo = computed(() => Boolean(config.public.demoEmail && config.public.demoPassword))
 
@@ -116,12 +119,13 @@ function useDemo() {
         <TurnstileWidget
           ref="captcha"
           v-model="captchaToken"
+          v-model:failed="captchaFailed"
         />
         <UButton
           type="submit"
           block
           :loading="loading"
-          :disabled="captchaEnabled && !captchaToken"
+          :disabled="captchaEnabled && !captchaToken && !captchaFailed"
           label="Ingresar"
         />
       </UForm>
