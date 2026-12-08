@@ -28,6 +28,8 @@ export const COMPLAINT_RESPONSE_DAYS = 15
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+const isBusinessDay = (d: Date) => d.getUTCDay() !== 0 && d.getUTCDay() !== 6
+
 /**
  * Approximate legal deadline: 15 business days after the complaint was
  * registered (public holidays are not counted).
@@ -37,8 +39,7 @@ export function complaintDeadline(createdAt: string | Date, days = COMPLAINT_RES
   let added = 0
   while (added < days) {
     d.setUTCDate(d.getUTCDate() + 1)
-    const day = d.getUTCDay()
-    if (day !== 0 && day !== 6) added++
+    if (isBusinessDay(d)) added++
   }
   return d
 }
@@ -48,20 +49,34 @@ export type DeadlineState
     | { kind: 'overdue', days: number }
     | { kind: 'due', days: number, urgent: boolean }
 
-/** Where an open complaint stands against its deadline (calendar days). */
+/** Business days after the date of `from` up to and including the date of `to`. */
+export function businessDaysBetween(from: Date, to: Date): number {
+  const d = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()))
+  const end = Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate())
+  let count = 0
+  while (d.getTime() < end) {
+    d.setTime(d.getTime() + DAY_MS)
+    if (isBusinessDay(d)) count++
+  }
+  return count
+}
+
+/** Where an open complaint stands against its deadline, in business days. */
 export function deadlineState(createdAt: string, status: ComplaintStatus, now = new Date()): DeadlineState {
   if (status === 'respondido') return { kind: 'answered' }
-  const diff = complaintDeadline(createdAt).getTime() - now.getTime()
-  if (diff < 0) return { kind: 'overdue', days: Math.max(1, Math.floor(-diff / DAY_MS)) }
-  const days = Math.ceil(diff / DAY_MS)
+  const deadline = complaintDeadline(createdAt)
+  if (now > deadline) return { kind: 'overdue', days: Math.max(1, businessDaysBetween(deadline, now)) }
+  const days = businessDaysBetween(now, deadline)
   return { kind: 'due', days, urgent: days <= 3 }
 }
 
+const businessDays = (n: number) => n === 1 ? '1 día hábil' : `${n} días hábiles`
+
 export function deadlineLabel(state: DeadlineState): string {
   if (state.kind === 'answered') return 'Respondido'
-  if (state.kind === 'overdue') return state.days === 1 ? 'Vencido hace 1 día' : `Vencido hace ${state.days} días`
-  if (state.days <= 1) return 'Vence hoy o mañana'
-  return `Vence en ${state.days} días`
+  if (state.kind === 'overdue') return `Vencido hace ${businessDays(state.days)}`
+  if (state.days === 0) return 'Vence hoy'
+  return `Vence en ${businessDays(state.days)}`
 }
 
 /** Search terms go inside a PostgREST "or" filter: commas, parentheses and % would break it. */

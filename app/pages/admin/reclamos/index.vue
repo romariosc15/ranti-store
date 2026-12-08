@@ -118,7 +118,7 @@ const columns: TableColumn<ComplaintRow>[] = [
     </div>
 
     <p class="text-sm text-muted">
-      La ley da {{ COMPLAINT_RESPONSE_DAYS }} días hábiles para responder cada reclamo o queja.
+      La ley da {{ COMPLAINT_RESPONSE_DAYS }} días hábiles (de lunes a viernes) para responder cada reclamo o queja.
     </p>
 
     <UAlert

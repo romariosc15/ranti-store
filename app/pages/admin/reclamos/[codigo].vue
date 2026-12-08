@@ -175,7 +175,7 @@ const sheet = computed(() => {
         : deadlineLabel(state)"
       :description="state.kind === 'answered'
         ? `La respuesta se envió a ${complaint.email}.`
-        : `Fecha límite aproximada: ${dayFmt.format(deadline)} (${COMPLAINT_RESPONSE_DAYS} días hábiles, sin contar feriados).`"
+        : `Fecha límite aproximada: ${dayFmt.format(deadline)} (${COMPLAINT_RESPONSE_DAYS} días hábiles de lunes a viernes; los feriados no se descuentan).`"
     />
 
     <div class="grid gap-6 lg:grid-cols-3">

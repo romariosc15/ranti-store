@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanSearch, complaintDeadline, deadlineLabel, deadlineState } from '../../shared/utils/inbox'
+import { businessDaysBetween, cleanSearch, complaintDeadline, deadlineLabel, deadlineState } from '../../shared/utils/inbox'
 import { complaintResponseSchema } from '../../shared/schemas/complaint'
 import { complaintResponseEmail, type StoreInfo } from '../../server/utils/email-templates'
 
@@ -19,15 +19,33 @@ describe('deadlineState', () => {
     expect(deadlineState(created, 'respondido', new Date('2027-02-01'))).toEqual({ kind: 'answered' })
   })
 
-  it('counts down and flags the last days as urgent', () => {
-    expect(deadlineState(created, 'recibido', new Date('2026-12-08T15:00:00Z'))).toEqual({ kind: 'due', days: 20, urgent: false })
-    expect(deadlineState(created, 'en_revision', new Date('2026-12-26T15:00:00Z'))).toEqual({ kind: 'due', days: 2, urgent: true })
+  it('counts down business days and flags the last ones as urgent', () => {
+    // Tuesday 12-08 → deadline Monday 12-28: 14 business days left
+    const early = deadlineState(created, 'recibido', new Date('2026-12-08T15:00:00Z'))
+    expect(early).toEqual({ kind: 'due', days: 14, urgent: false })
+    expect(deadlineLabel(early)).toBe('Vence en 14 días hábiles')
+    // Saturday 12-26: the weekend does not count, only Monday is left
+    const weekend = deadlineState(created, 'en_revision', new Date('2026-12-26T15:00:00Z'))
+    expect(weekend).toEqual({ kind: 'due', days: 1, urgent: true })
+    expect(deadlineLabel(weekend)).toBe('Vence en 1 día hábil')
+    // Morning of the deadline day
+    expect(deadlineLabel(deadlineState(created, 'recibido', new Date('2026-12-28T10:00:00Z')))).toBe('Vence hoy')
   })
 
-  it('reports how long it is overdue', () => {
+  it('reports how many business days it is overdue', () => {
     const state = deadlineState(created, 'recibido', new Date('2026-12-31T16:00:00Z'))
     expect(state).toEqual({ kind: 'overdue', days: 3 })
-    expect(deadlineLabel(state)).toBe('Vencido hace 3 días')
+    expect(deadlineLabel(state)).toBe('Vencido hace 3 días hábiles')
+    // A few hours late on the same day still counts as one
+    expect(deadlineState(created, 'recibido', new Date('2026-12-28T18:00:00Z'))).toEqual({ kind: 'overdue', days: 1 })
+  })
+})
+
+describe('businessDaysBetween', () => {
+  it('skips Saturdays and Sundays', () => {
+    // Friday → next Monday
+    expect(businessDaysBetween(new Date('2026-12-11T12:00:00Z'), new Date('2026-12-14T12:00:00Z'))).toBe(1)
+    expect(businessDaysBetween(new Date('2026-12-11T12:00:00Z'), new Date('2026-12-11T20:00:00Z'))).toBe(0)
   })
 })
 
