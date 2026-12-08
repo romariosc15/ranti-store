@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
+import { countInbox } from '~/services/inbox'
 import { countOpenOrders } from '~/services/orders'
 
 const supabase = useSupabaseClient()
@@ -13,6 +14,12 @@ useAdminSessionGuard()
 // Orders waiting for payment confirmation or shipping
 const { data: openOrders } = await useAsyncData('admin-open-orders', () => countOpenOrders(supabase), {
   default: () => 0,
+  watch: [() => route.path],
+})
+
+// New contact messages and unanswered complaints (overdue ones in red)
+const { data: inbox } = await useAsyncData('admin-inbox-counts', () => countInbox(supabase), {
+  default: () => ({ newMessages: 0, openComplaints: 0, overdueComplaints: 0 }),
   watch: [() => route.path],
 })
 
@@ -30,8 +37,20 @@ const links = computed<NavigationMenuItem[][]>(() => [
     { label: 'Preguntas frecuentes', icon: 'i-lucide-circle-help', to: '/admin/contenido/preguntas' },
   ],
   [
-    { label: 'Mensajes', icon: 'i-lucide-inbox', to: '/admin/mensajes' },
-    { label: 'Reclamos', icon: 'i-lucide-book-open-text', to: '/admin/reclamos' },
+    {
+      label: 'Mensajes',
+      icon: 'i-lucide-inbox',
+      to: '/admin/mensajes',
+      badge: inbox.value.newMessages ? { label: String(inbox.value.newMessages), color: 'info', variant: 'soft' } : undefined,
+    },
+    {
+      label: 'Reclamos',
+      icon: 'i-lucide-book-open-text',
+      to: '/admin/reclamos',
+      badge: inbox.value.openComplaints
+        ? { label: String(inbox.value.openComplaints), color: inbox.value.overdueComplaints ? 'error' : 'warning', variant: 'soft' }
+        : undefined,
+    },
   ],
 ])
 

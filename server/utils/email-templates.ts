@@ -204,6 +204,53 @@ ${detailRows(rows)}
 }
 
 // ---------------------------------------------------------------------------
+// Libro de Reclamaciones: seller's answer to the consumer
+// ---------------------------------------------------------------------------
+
+export interface ComplaintResponseEmailData {
+  code: string
+  createdAt: string
+  respondedAt: string
+  consumerName: string
+  claimType: 'reclamo' | 'queja'
+  detail: string
+  consumerRequest: string
+  response: string
+}
+
+export function complaintResponseEmail(c: ComplaintResponseEmailData, store: StoreInfo): EmailContent {
+  const kind = c.claimType === 'reclamo' ? 'reclamo' : 'queja'
+  const rows: [string, string | null | undefined][] = [
+    ['Hoja de reclamación', c.code],
+    ['Registrada el', formatLimaDate(c.createdAt)],
+    ['Respondida el', formatLimaDate(c.respondedAt)],
+    ['Proveedor', `${store.companyName} · RUC ${store.companyRuc}`],
+    ['Tu detalle', c.detail],
+    ['Lo que solicitaste', c.consumerRequest],
+  ]
+
+  const html = layout(store, `Respuesta a tu hoja de reclamación ${c.code}`, `
+${heading(`Respuesta a tu ${kind}`)}
+<p style="margin:0;">Hola ${escapeHtml(c.consumerName)}, esta es nuestra respuesta a tu ${kind} registrado en el Libro de Reclamaciones.</p>
+<div style="margin:20px 0;padding:16px;border-left:4px solid ${BLUE};background:#f1f5fb;white-space:pre-line;">${escapeHtml(c.response)}</div>
+${detailRows(rows)}
+<p style="margin:0;font-size:13px;color:${MUTED};">Si no estás conforme con la respuesta, puedes responder a este correo o acudir al INDECOPI. La formulación del reclamo no impide acudir a otras vías de solución de controversias.</p>`)
+
+  const text = [
+    `Respuesta a tu ${kind} ${c.code}`,
+    '',
+    c.response,
+    '',
+    textRows(rows),
+    '',
+    'Si no estás conforme con la respuesta, puedes responder a este correo o acudir al INDECOPI.',
+    DEMO_NOTE,
+  ].join('\n')
+
+  return { subject: `Respuesta a tu hoja de reclamación ${c.code} - Ranti Store`, html, text }
+}
+
+// ---------------------------------------------------------------------------
 // Contact form acknowledgement
 // ---------------------------------------------------------------------------
 
