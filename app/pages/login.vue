@@ -6,7 +6,7 @@ const supabase = useSupabaseClient()
 const config = useRuntimeConfig()
 const toast = useToast()
 
-useSeoMeta({ title: 'Ingresar', robots: 'noindex' })
+useSeoMeta({ title: 'Acceso de administrador', robots: 'noindex' })
 
 const schema = z.object({
   email: z.email('Ingresa un correo válido'),
@@ -59,9 +59,14 @@ function useDemo() {
 <template>
   <div class="container-ranti py-12">
     <div class="mx-auto max-w-md space-y-6 rounded-2xl border border-default bg-card p-8 shadow-sm">
-      <h1 class="text-2xl font-bold">
-        Ingresar
-      </h1>
+      <div class="space-y-2">
+        <h1 class="text-2xl font-bold">
+          Acceso de administrador
+        </h1>
+        <p class="text-sm text-muted">
+          Ingreso al panel de Ranti Store. Las compras no necesitan cuenta.
+        </p>
+      </div>
 
       <UAlert
         v-if="sessionNotice"
@@ -76,7 +81,7 @@ function useDemo() {
         v-if="hasDemo"
         icon="i-lucide-info"
         title="Cuenta de demostración"
-        description="Explora el panel en modo solo lectura."
+        description="¿Quieres ver el panel? Entra con la cuenta demo en modo solo lectura."
         :actions="[{ label: 'Usar cuenta demo', onClick: useDemo }]"
       />
 
