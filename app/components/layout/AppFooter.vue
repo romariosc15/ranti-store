@@ -32,10 +32,9 @@ const columns = computed(() => [
     ],
   },
   {
-    title: 'Mi cuenta',
+    title: 'Administración',
     links: [
-      { label: 'Ingresar', to: '/login' },
-      { label: 'Panel de administración', to: '/admin' },
+      { label: 'Acceso de administrador', to: '/login' },
     ],
   },
 ])

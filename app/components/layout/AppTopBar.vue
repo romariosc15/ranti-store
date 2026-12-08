@@ -35,11 +35,11 @@ const perks = [
           class="flex items-center gap-1 hover:underline"
         >
           <UIcon
-            name="i-lucide-user"
+            name="i-lucide-shield-check"
             class="size-4"
             aria-hidden="true"
           />
-          {{ user ? 'Mi cuenta' : 'Ingresar' }}
+          {{ user ? 'Panel admin' : 'Acceso admin' }}
         </NuxtLink>
       </div>
     </div>
