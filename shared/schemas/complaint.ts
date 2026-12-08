@@ -52,5 +52,9 @@ export interface ComplaintResult {
   createdAt: string
 }
 
-/** Legal deadline to reply to the consumer. */
-export const COMPLAINT_RESPONSE_DAYS = 15
+export { COMPLAINT_RESPONSE_DAYS } from '../utils/inbox'
+
+/** Seller's answer, sent to the consumer by email (admin panel). */
+export const complaintResponseSchema = z.object({
+  response: z.string().trim().min(20, 'Escribe una respuesta completa (mínimo 20 caracteres)').max(4000),
+})
