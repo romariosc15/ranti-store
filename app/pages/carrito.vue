@@ -4,7 +4,7 @@ import { useCartStore } from '~/stores/cart'
 const cart = useCartStore()
 const media = useMediaUrl()
 
-useSeoMeta({ title: 'Carrito', robots: 'noindex' })
+useSeoMeta({ title: 'Carrito', description: 'Revisa los productos de tu carrito en Ranti Store.', robots: 'noindex' })
 </script>
 
 <template>
@@ -13,7 +13,8 @@ useSeoMeta({ title: 'Carrito', robots: 'noindex' })
       title="Carrito de compras"
       :breadcrumbs="[{ label: 'Inicio', to: '/' }, { label: 'Carrito' }]"
     />
-    <div class="container-ranti py-8">
+    <!-- min-h keeps the footer from jumping when the cart appears (layout shift) -->
+    <div class="container-ranti py-8 min-h-96">
       <!-- Content depends on localStorage: rendered in the browser only -->
       <ClientOnly>
         <div

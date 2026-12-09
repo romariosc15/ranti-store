@@ -210,7 +210,7 @@ useSchemaOrg([
             </div>
             <p
               v-if="savings"
-              class="font-semibold text-deal"
+              class="font-semibold text-error"
             >
               Ahorras {{ formatPEN(savings) }}
             </p>

@@ -2,7 +2,12 @@
 import type { ProductSummary } from '~/services/catalog'
 import { useCartStore } from '~/stores/cart'
 
-const props = withDefaults(defineProps<{ product: ProductSummary, compact?: boolean }>(), { compact: false })
+const props = withDefaults(defineProps<{
+  product: ProductSummary
+  compact?: boolean
+  /** Above the fold: load the photo right away instead of lazily (faster LCP). */
+  priority?: boolean
+}>(), { compact: false, priority: false })
 
 const media = useMediaUrl()
 const cart = useCartStore()
@@ -76,7 +81,8 @@ function addToCart() {
         :alt="product.name"
         width="400"
         height="400"
-        loading="lazy"
+        :loading="priority ? 'eager' : 'lazy'"
+        :fetchpriority="priority ? 'high' : undefined"
         class="size-full object-cover transition duration-300 group-hover:scale-105"
       >
       <div

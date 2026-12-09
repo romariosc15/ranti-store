@@ -239,10 +239,13 @@ const filtersOpen = ref(false)
           class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"
         >
           <li
-            v-for="product in data.products"
+            v-for="(product, index) in data.products"
             :key="product.id"
           >
-            <ProductCard :product="product" />
+            <ProductCard
+              :product="product"
+              :priority="index < 4"
+            />
           </li>
         </ul>
         <div
