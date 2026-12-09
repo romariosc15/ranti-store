@@ -10,7 +10,9 @@ test.describe('favorite products', () => {
     await page.getByRole('button', { name: 'Guardar Andes Gamer 16 en favoritos' }).click()
     await expect(page.getByRole('button', { name: 'Quitar Andes Pro 14 de favoritos' })).toHaveAttribute('aria-pressed', 'true')
 
-    await page.getByRole('link', { name: /^Favoritos, 2 productos/ }).click()
+    const headerLink = page.getByRole('banner').getByRole('link', { name: /^Favoritos/ })
+    await expect(headerLink).toContainText('2')
+    await headerLink.click()
     await expect(page).toHaveURL(/\/favoritos$/)
     await expect(page.getByText('2 productos guardados')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Andes Pro 14' })).toBeVisible()
@@ -28,8 +30,8 @@ test.describe('favorite products', () => {
 
   test('saves from the product page and shows an empty state when cleared', async ({ page }) => {
     await gotoHydrated(page, '/productos/kallpa-x5')
-    await page.getByRole('button', { name: 'Guardar en favoritos' }).click()
-    await expect(page.getByRole('button', { name: 'En favoritos' })).toBeVisible()
+    await page.getByRole('button', { name: 'Guardar en favoritos', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'En favoritos', exact: true })).toBeVisible()
 
     await gotoHydrated(page, '/favoritos')
     await page.getByRole('button', { name: 'Vaciar favoritos' }).click()
