@@ -1,4 +1,5 @@
 import { formatPEN } from '../../shared/utils/money'
+import { waitingLabel } from '../../shared/utils/stock'
 
 // Transactional email templates. Plain HTML with inline styles and tables,
 // the only layout email clients (Outlook, Gmail) render reliably. Every value
@@ -384,4 +385,48 @@ ${image}
   ].join('\n')
 
   return { subject: `${p.name} ya está disponible - Ranti Store`, html, text }
+}
+
+// ---------------------------------------------------------------------------
+// Staff: products running low
+// ---------------------------------------------------------------------------
+
+export interface LowStockItem {
+  id: number
+  name: string
+  stock: number
+  /** People waiting with "Avísame cuando llegue" */
+  waiting: number
+}
+
+function stockLabel(stock: number): string {
+  if (stock === 0) return 'Agotado'
+  return stock === 1 ? 'Queda 1 unidad' : `Quedan ${stock} unidades`
+}
+
+export function staffLowStockNotification(items: LowStockItem[], threshold: number, store: StoreInfo): EmailContent {
+  const title = items.length === 1 ? `Stock bajo: ${items[0]!.name}` : `${items.length} productos con stock bajo`
+  const rows: [string, string][] = items.map(item => [
+    item.name,
+    item.waiting ? `${stockLabel(item.stock)} · ${waitingLabel(item.waiting)}` : stockLabel(item.stock),
+  ])
+
+  const html = layout(store, title, `
+${heading(items.length === 1 ? 'Un producto se está agotando' : 'Productos que se están agotando')}
+<p style="margin:0;">Estos productos bajaron a ${threshold} unidades o menos. Te avisaremos otra vez solo si se reponen y vuelven a bajar.</p>
+${detailRows(rows)}
+${button(`${store.siteUrl}/admin/productos`, 'Ver en el panel')}`)
+
+  return {
+    subject: title,
+    html,
+    text: [
+      'Productos que se están agotando',
+      `Bajaron a ${threshold} unidades o menos.`,
+      '',
+      textRows(rows),
+      '',
+      `Panel: ${store.siteUrl}/admin/productos`,
+    ].join('\n'),
+  }
 }
