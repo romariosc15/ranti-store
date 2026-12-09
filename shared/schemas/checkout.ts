@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 import { isValidDNI, isValidRUC } from '../utils/peru'
 import { DEPARTAMENTOS } from '../utils/shipping'
 

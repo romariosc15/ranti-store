@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '~~/shared/schemas/zod'
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~~/shared/types/database'
 
