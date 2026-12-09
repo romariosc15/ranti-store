@@ -4,7 +4,7 @@ import { MAX_COMPARE } from '~~/shared/utils/compare'
 
 const compare = useCompareStore()
 const route = useRoute()
-const media = useMediaUrl()
+const img = useResponsiveImage()
 
 // Hidden on the comparison page itself, where the table already shows the selection
 const visible = computed(() => compare.count > 0 && route.path !== '/comparar')
@@ -40,7 +40,7 @@ const visible = computed(() => compare.count > 0 && route.path !== '/comparar')
             >
               <img
                 v-if="item.image"
-                :src="media(item.image)"
+                v-bind="img(item.image, 32, '32px')"
                 alt=""
                 width="32"
                 height="32"

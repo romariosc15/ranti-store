@@ -2,7 +2,7 @@
 import { listActiveBanners, listBrands, listProducts } from '~/services/catalog'
 
 const client = useSupabaseClient()
-const media = useMediaUrl()
+const img = useResponsiveImage()
 // No await: the header already loaded the categories (same key, same payload)
 const { data: categories } = useCategories()
 
@@ -93,7 +93,7 @@ useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])
             <span class="size-28 md:size-36 overflow-hidden rounded-xl bg-card">
               <img
                 v-if="c.image_url"
-                :src="media(c.image_url)"
+                v-bind="img(c.image_url, 144, '(min-width: 768px) 144px, 112px')"
                 alt=""
                 width="400"
                 height="400"

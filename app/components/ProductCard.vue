@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<{
 }>(), { compact: false, priority: false })
 
 const media = useMediaUrl()
+const img = useResponsiveImage()
 const cart = useCartStore()
 const toast = useToast()
 
@@ -43,7 +44,7 @@ function addToCart() {
     <div class="size-20 shrink-0 rounded-lg bg-surface overflow-hidden">
       <img
         v-if="image"
-        :src="image"
+        v-bind="img(product.images[0], 80, '80px')"
         alt=""
         width="80"
         height="80"
@@ -77,7 +78,7 @@ function addToCart() {
     <div class="relative aspect-square overflow-hidden rounded-xl bg-surface">
       <img
         v-if="image"
-        :src="image"
+        v-bind="img(product.images[0], 320, '(min-width: 768px) 300px, 50vw')"
         :alt="product.name"
         width="400"
         height="400"

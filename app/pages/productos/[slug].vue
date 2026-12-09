@@ -4,6 +4,7 @@ import { getProductBySlug, listProducts } from '~/services/catalog'
 const client = useSupabaseClient()
 const route = useRoute()
 const media = useMediaUrl()
+const img = useResponsiveImage()
 const slug = String(route.params.slug)
 
 const { data: product, error } = await useAsyncData(
@@ -122,7 +123,7 @@ useSchemaOrg([
           <div class="relative aspect-square overflow-hidden rounded-2xl bg-surface">
             <img
               v-if="images.length"
-              :src="images[activeImage]"
+              v-bind="img(images[activeImage], 600, '(min-width: 1024px) 600px, 100vw')"
               :alt="`${p.name}, imagen ${activeImage + 1} de ${images.length}`"
               width="800"
               height="800"
@@ -162,7 +163,7 @@ useSchemaOrg([
                 @click="activeImage = i"
               >
                 <img
-                  :src="src"
+                  v-bind="img(src, 80, '80px')"
                   alt=""
                   width="80"
                   height="80"

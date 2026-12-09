@@ -2,7 +2,7 @@
 import type { Tables } from '~~/shared/types/database'
 
 defineProps<{ banners: Tables<'banners'>[] }>()
-const media = useMediaUrl()
+const img = useResponsiveImage()
 </script>
 
 <template>
@@ -19,7 +19,7 @@ const media = useMediaUrl()
     <div class="relative overflow-hidden rounded-2xl bg-navy-900 min-h-[320px] md:min-h-[420px] flex items-center">
       <img
         v-if="item.image_url"
-        :src="media(item.image_url)"
+        v-bind="img(item.image_url, 1280, '(min-width: 1280px) 1280px, 100vw')"
         :alt="item.image_alt ?? ''"
         width="1600"
         height="800"

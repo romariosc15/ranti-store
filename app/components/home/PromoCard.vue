@@ -2,7 +2,7 @@
 import type { Tables } from '~~/shared/types/database'
 
 const props = defineProps<{ banner: Tables<'banners'>, variant?: 'cyan' | 'blue' }>()
-const media = useMediaUrl()
+const img = useResponsiveImage()
 
 const gradient = computed(() => props.variant === 'cyan'
   ? 'from-cyan-700 to-blue-800'
@@ -16,7 +16,7 @@ const gradient = computed(() => props.variant === 'cyan'
   >
     <img
       v-if="banner.image_url"
-      :src="media(banner.image_url)"
+      v-bind="img(banner.image_url, 320, '(min-width: 768px) 220px, 50vw')"
       :alt="banner.image_alt ?? ''"
       width="1000"
       height="600"

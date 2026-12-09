@@ -10,7 +10,7 @@ const client = useSupabaseClient()
 const compare = useCompareStore()
 const cart = useCartStore()
 const toast = useToast()
-const media = useMediaUrl()
+const img = useResponsiveImage()
 
 const ids = computed(() => compare.items.map(i => i.productId))
 
@@ -160,7 +160,7 @@ function addToCart(p: (typeof products.value)[number]) {
                       <div class="mb-3 aspect-square w-28 overflow-hidden rounded-xl bg-surface">
                         <img
                           v-if="p.images[0]"
-                          :src="media(p.images[0])"
+                          v-bind="img(p.images[0], 112, '112px')"
                           alt=""
                           width="112"
                           height="112"
