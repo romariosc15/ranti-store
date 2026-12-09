@@ -110,6 +110,10 @@ export default defineNuxtConfig({
       // login and password recovery CAPTCHA. Empty = no CAPTCHA. The secret key
       // only goes in Supabase (Authentication → Attack Protection).
       turnstileSiteKey: '',
+      // Serve photos resized by Cloudflare Image Transformations
+      // (NUXT_PUBLIC_IMAGE_TRANSFORMS=true in wrangler.jsonc). Off in local
+      // development, where /cdn-cgi/image does not exist.
+      imageTransforms: false,
       // Contact info shown in the header, footer and floating button (empty = hidden)
       whatsappNumber: '', // international format without "+", e.g. 51987654321
       contactPhone: '',
@@ -155,7 +159,7 @@ export default defineNuxtConfig({
   },
 
   image: {
-    // Switch to 'cloudflare' or 'cloudinary' once there is an image provider
+    // Photos are resized by Cloudflare Image Transformations (app/utils/images.ts)
     provider: 'none',
   },
 

@@ -2,7 +2,7 @@
 import { useCartStore } from '~/stores/cart'
 
 const cart = useCartStore()
-const media = useMediaUrl()
+const img = useResponsiveImage()
 
 useSeoMeta({ title: 'Carrito', description: 'Revisa los productos de tu carrito en Ranti Store.', robots: 'noindex' })
 </script>
@@ -51,7 +51,7 @@ useSeoMeta({ title: 'Carrito', description: 'Revisa los productos de tu carrito 
               <div class="size-20 rounded-xl bg-surface flex items-center justify-center shrink-0 overflow-hidden">
                 <img
                   v-if="item.image"
-                  :src="media(item.image)"
+                  v-bind="img(item.image, 80, '80px')"
                   alt=""
                   width="80"
                   height="80"

@@ -12,3 +12,14 @@ export function useMediaUrl() {
     return `${base}/storage/v1/object/public/media/${path.replace(/^\/+/, '')}`
   }
 }
+
+/**
+ * Like useMediaUrl, but returns src/srcset/sizes to bind on an <img> so each
+ * screen downloads the photo at the size it shows it.
+ */
+export function useResponsiveImage() {
+  const media = useMediaUrl()
+  const enabled = Boolean(useRuntimeConfig().public.imageTransforms)
+  return (path: string | null | undefined, maxWidth: number, sizes: string) =>
+    responsiveImage(media(path), maxWidth, sizes, enabled)
+}
