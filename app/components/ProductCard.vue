@@ -91,7 +91,11 @@ function addToCart() {
       </div>
 
       <!-- Above the card link (::after), so it stays clickable -->
-      <div class="absolute right-2 top-2 z-10">
+      <div class="absolute right-2 top-2 z-10 flex flex-col gap-2">
+        <FavoriteButton
+          :product="product"
+          variant="icon"
+        />
         <CompareButton
           :product="product"
           variant="icon"
