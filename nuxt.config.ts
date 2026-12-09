@@ -160,7 +160,7 @@ export default defineNuxtConfig({
   },
 
   robots: {
-    disallow: ['/admin', '/cuenta', '/login', '/recuperar', '/nueva-clave', '/confirmar', '/carrito', '/checkout', '/pedido', '/comparar'],
+    disallow: ['/admin', '/cuenta', '/login', '/recuperar', '/nueva-clave', '/confirmar', '/carrito', '/checkout', '/pedido', '/comparar', '/favoritos'],
   },
 
   schemaOrg: {
@@ -171,7 +171,7 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
-    exclude: ['/admin/**', '/cuenta/**', '/login', '/recuperar', '/nueva-clave', '/confirmar', '/carrito', '/checkout', '/pedido/**', '/comparar'],
+    exclude: ['/admin/**', '/cuenta/**', '/login', '/recuperar', '/nueva-clave', '/confirmar', '/carrito', '/checkout', '/pedido/**', '/comparar', '/favoritos'],
     sources: ['/api/__sitemap__/urls'],
   },
 

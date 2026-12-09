@@ -239,7 +239,10 @@ useSchemaOrg([
             :product-id="p.id"
             :product-name="p.name"
           />
-          <CompareButton :product="p" />
+          <div class="flex flex-wrap gap-2">
+            <FavoriteButton :product="p" />
+            <CompareButton :product="p" />
+          </div>
 
           <ul class="grid sm:grid-cols-2 gap-3">
             <li

@@ -101,6 +101,7 @@ watch(() => route.fullPath, () => (mobileOpen.value = false))
           </span>
         </a>
         <UColorModeButton />
+        <FavoritesLink />
         <CartButton />
       </div>
     </div>
