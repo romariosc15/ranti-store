@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Tables } from '~~/shared/types/database'
+import { LOW_STOCK_THRESHOLD } from '~~/shared/utils/stock'
 
 type Client = SupabaseClient<Database>
 type Fn = Database['public']['Functions']
@@ -7,10 +8,12 @@ type Fn = Database['public']['Functions']
 export type Kpis = Fn['admin_kpis']['Returns'][number]
 export type SalesByDay = Fn['admin_sales_by_day']['Returns']
 export type TopProducts = Fn['admin_top_products']['Returns']
-export type LowStockProduct = Pick<Tables<'products'>, 'id' | 'name' | 'stock'>
+export type LowStockProduct = Pick<Tables<'products'>, 'id' | 'name' | 'stock'> & {
+  /** People waiting with "Avísame cuando llegue" */
+  waiting: number
+}
 
-/** Products at or below this stock show up in the dashboard alert. */
-export const LOW_STOCK_THRESHOLD = 5
+export { LOW_STOCK_THRESHOLD }
 
 const EMPTY_KPIS: Kpis = { revenue_cents: 0, orders_count: 0, avg_ticket_cents: 0, customers_count: 0 }
 
@@ -42,5 +45,32 @@ export async function listLowStock(client: Client, limit = 5): Promise<LowStockP
     .order('stock')
     .limit(limit)
   if (error) throw error
-  return data
+  const waiting = await countWaitingByProduct(client, data.map(p => p.id))
+  return data.map(p => ({ ...p, waiting: waiting[p.id] ?? 0 }))
+}
+
+/** Published products that are low or sold out (sidebar badge). */
+export async function countLowStock(client: Client): Promise<{ low: number, out: number }> {
+  const published = () => client.from('products').select('id', { count: 'exact', head: true }).eq('is_published', true)
+  const [low, out] = await Promise.all([
+    published().lte('stock', LOW_STOCK_THRESHOLD),
+    published().eq('stock', 0),
+  ])
+  const error = low.error ?? out.error
+  if (error) throw error
+  return { low: low.count ?? 0, out: out.count ?? 0 }
+}
+
+/** People waiting with "Avísame cuando llegue", by product id. */
+export async function countWaitingByProduct(client: Client, productIds: number[]): Promise<Record<number, number>> {
+  if (!productIds.length) return {}
+  const { data, error } = await client
+    .from('stock_alerts')
+    .select('product_id')
+    .in('product_id', productIds)
+    .is('notified_at', null)
+  if (error) throw error
+  const waiting: Record<number, number> = {}
+  for (const { product_id } of data) waiting[product_id] = (waiting[product_id] ?? 0) + 1
+  return waiting
 }

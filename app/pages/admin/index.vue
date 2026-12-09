@@ -205,7 +205,22 @@ const timeFormatter = new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 
             :key="product.id"
             class="flex items-center justify-between gap-3 py-2 text-sm first:pt-0 last:pb-0"
           >
-            <span class="min-w-0 truncate">{{ product.name }}</span>
+            <div class="min-w-0">
+              <p class="truncate">
+                {{ product.name }}
+              </p>
+              <p
+                v-if="product.waiting"
+                class="flex items-center gap-1 text-xs text-muted"
+              >
+                <UIcon
+                  name="i-lucide-bell-ring"
+                  class="size-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                {{ waitingLabel(product.waiting) }}
+              </p>
+            </div>
             <UBadge
               :color="product.stock === 0 ? 'error' : 'warning'"
               variant="subtle"

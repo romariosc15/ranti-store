@@ -142,7 +142,7 @@ export default defineNuxtConfig({
     // wrangler.jsonc and Nitro runs the tasks bound to that same expression.
     experimental: { tasks: true },
     scheduledTasks: {
-      '*/15 * * * *': ['stock:notify'],
+      '*/15 * * * *': ['stock:notify', 'stock:low'],
     },
   },
 

@@ -11,7 +11,7 @@ const toast = useToast()
 const discount = computed(() => discountPercent(props.product.price_cents, props.product.compare_at_cents))
 const image = computed(() => media(props.product.images[0]))
 const soldOut = computed(() => props.product.stock === 0)
-const lowStock = computed(() => props.product.stock > 0 && props.product.stock <= 5)
+const lowStock = computed(() => props.product.stock > 0 && isLowStock(props.product.stock))
 
 function addToCart() {
   const before = cart.find(props.product.id)?.quantity ?? 0

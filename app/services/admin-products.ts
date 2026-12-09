@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Tables } from '~~/shared/types/database'
 import type { ProductRecord } from '~~/shared/schemas/product'
-import { LOW_STOCK_THRESHOLD } from './analytics'
+import { LOW_STOCK_THRESHOLD } from '~~/shared/utils/stock'
 import { removeMediaImages, uploadMediaImage } from './media'
 
 type Client = SupabaseClient<Database>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
 import { listCategories } from '~/services/catalog'
-import { LOW_STOCK_THRESHOLD } from '~/services/analytics'
+import { countWaitingByProduct } from '~/services/analytics'
 import {
   listAdminProducts,
   PRODUCTS_PAGE_SIZE,
@@ -84,6 +84,13 @@ const { data, status: loading, error, refresh } = await useAsyncData(
   { watch: [filters] },
 )
 
+// People waiting with "Avísame cuando llegue" for the low products on this page
+const { data: waiting } = await useAsyncData(
+  'admin-products-waiting',
+  () => countWaitingByProduct(client, (data.value?.products ?? []).filter(p => isLowStock(p.stock)).map(p => p.id)),
+  { default: () => ({}) as Record<number, number>, watch: [data] },
+)
+
 const toggling = ref<number | null>(null)
 
 async function togglePublished(row: AdminProductRow) {
@@ -103,7 +110,7 @@ async function togglePublished(row: AdminProductRow) {
 
 function stockBadge(stock: number) {
   if (stock === 0) return { label: 'Agotado', color: 'error' as const }
-  if (stock <= LOW_STOCK_THRESHOLD) return { label: `${stock} · bajo`, color: 'warning' as const }
+  if (isLowStock(stock)) return { label: `${stock} · bajo`, color: 'warning' as const }
   return { label: String(stock), color: 'neutral' as const }
 }
 
@@ -224,6 +231,17 @@ const columns: TableColumn<AdminProductRow>[] = [
           variant="subtle"
           class="tabular-nums"
         />
+        <span
+          v-if="waiting[row.original.id]"
+          class="mt-1 flex items-center gap-1 text-xs text-muted"
+        >
+          <UIcon
+            name="i-lucide-bell-ring"
+            class="size-3.5 shrink-0"
+            aria-hidden="true"
+          />
+          {{ waitingLabel(waiting[row.original.id]!) }}
+        </span>
       </template>
       <template #published-cell="{ row }">
         <USwitch
