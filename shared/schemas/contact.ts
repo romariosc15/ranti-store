@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 
 export const CONTACT_SUBJECTS = [
   { value: 'ventas', label: 'Consulta de ventas' },

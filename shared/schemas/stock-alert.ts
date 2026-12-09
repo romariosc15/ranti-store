@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 
 // "Avísame cuando llegue" (back-in-stock alert)
 export const stockAlertSchema = z.object({

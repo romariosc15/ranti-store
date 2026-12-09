@@ -11,6 +11,16 @@ export default withNuxt(
     },
   },
   {
+    // `z` must come from shared/schemas/zod.ts, which turns off Zod's eval
+    // probe before any schema exists (the CSP blocks eval)
+    ignores: ['shared/schemas/zod.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        paths: [{ name: 'zod', message: 'Import { z } from shared/schemas/zod instead.', allowTypeImports: true }],
+      }],
+    },
+  },
+  {
     ignores: ['supabase/.temp/**', 'playwright-report/**', 'test-results/**'],
   },
 )

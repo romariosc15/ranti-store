@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 
 // Admin product form. Prices are typed in soles and stored in cents.
 
