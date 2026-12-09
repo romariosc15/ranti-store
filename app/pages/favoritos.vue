@@ -2,7 +2,7 @@
 import { getProductsByIds } from '~/services/catalog'
 import { useFavoritesStore } from '~/stores/favorites'
 
-useSeoMeta({ title: 'Mis favoritos', robots: 'noindex' })
+useSeoMeta({ title: 'Mis favoritos', description: 'Los productos que guardaste en Ranti Store.', robots: 'noindex' })
 
 const client = useSupabaseClient()
 const favorites = useFavoritesStore()
@@ -33,7 +33,7 @@ const { data: products, status, error } = useAsyncData(
       :breadcrumbs="[{ label: 'Inicio', to: '/' }, { label: 'Favoritos' }]"
     />
 
-    <div class="container-ranti py-8">
+    <div class="container-ranti py-8 min-h-96">
       <ClientOnly>
         <div
           v-if="favorites.count === 0"
