@@ -25,7 +25,7 @@
     { "name": "FORMS_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     { "name": "CHECKOUT_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
   ],
-  // Every 15 minutes: back-in-stock emails (nitro.scheduledTasks in nuxt.config.ts)
+  // Every 15 minutes: back-in-stock and low-stock emails (nitro.scheduledTasks in nuxt.config.ts)
   "triggers": { "crons": ["*/15 * * * *"] },
   // Public values only (they end up in the page HTML). Plain-text variables
   // must live here: `wrangler deploy` removes the ones set only in the

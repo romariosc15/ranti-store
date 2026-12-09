@@ -172,6 +172,14 @@ export type Database = {
           { foreignKeyName: 'stock_alerts_product_id_fkey', columns: ['product_id'], isOneToOne: false, referencedRelation: 'products', referencedColumns: ['id'] },
         ]
       }
+      low_stock_notices: {
+        Row: { product_id: number, notified_at: string }
+        Insert: { product_id: number, notified_at?: string }
+        Update: { notified_at?: string }
+        Relationships: [
+          { foreignKeyName: 'low_stock_notices_product_id_fkey', columns: ['product_id'], isOneToOne: true, referencedRelation: 'products', referencedColumns: ['id'] },
+        ]
+      }
       newsletter_subscribers: {
         Row: { id: number, email: string, created_at: string }
         Insert: { email: string }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
+import { countLowStock } from '~/services/analytics'
 import { countInbox } from '~/services/inbox'
 import { countOpenOrders } from '~/services/orders'
 
@@ -23,6 +24,12 @@ const { data: inbox } = await useAsyncData('admin-inbox-counts', () => countInbo
   watch: [() => route.path],
 })
 
+// Published products that are low or sold out (red when any is sold out)
+const { data: lowStock } = await useAsyncData('admin-low-stock-count', () => countLowStock(supabase), {
+  default: () => ({ low: 0, out: 0 }),
+  watch: [() => route.path],
+})
+
 const links = computed<NavigationMenuItem[][]>(() => [
   [
     { label: 'Dashboard', icon: 'i-lucide-chart-line', to: '/admin', exact: true },
@@ -32,7 +39,14 @@ const links = computed<NavigationMenuItem[][]>(() => [
       to: '/admin/pedidos',
       badge: openOrders.value ? { label: String(openOrders.value), color: 'warning', variant: 'soft' } : undefined,
     },
-    { label: 'Productos', icon: 'i-lucide-package', to: '/admin/productos' },
+    {
+      label: 'Productos',
+      icon: 'i-lucide-package',
+      to: '/admin/productos',
+      badge: lowStock.value.low
+        ? { label: String(lowStock.value.low), color: lowStock.value.out ? 'error' : 'warning', variant: 'soft' }
+        : undefined,
+    },
     { label: 'Banners', icon: 'i-lucide-gallery-horizontal', to: '/admin/contenido/banners' },
     { label: 'Preguntas frecuentes', icon: 'i-lucide-circle-help', to: '/admin/contenido/preguntas' },
   ],
