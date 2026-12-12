@@ -206,10 +206,14 @@ export type Database = {
           payment_reference: string | null
           status_changed_at: string | null
           stock_reserved: boolean
+          payment_state: 'processing' | 'in_review' | 'rejected' | 'approved' | 'refunded' | null
+          payment_attempts: number
+          payment_started_at: string | null
           created_at: string
         }
         Insert: never
-        Update: { status?: Database['public']['Tables']['orders']['Row']['status'] }
+        // The browser may only update "status" (column grant); payment_* is for the server
+        Update: Partial<Pick<Database['public']['Tables']['orders']['Row'], 'status' | 'payment_provider' | 'payment_reference' | 'payment_state' | 'payment_attempts' | 'payment_started_at'>>
         Relationships: []
       }
       order_items: {
@@ -225,6 +229,7 @@ export type Database = {
         Update: never
         Relationships: [
           { foreignKeyName: 'order_items_order_id_fkey', columns: ['order_id'], isOneToOne: false, referencedRelation: 'orders', referencedColumns: ['id'] },
+          { foreignKeyName: 'order_items_product_id_fkey', columns: ['product_id'], isOneToOne: false, referencedRelation: 'products', referencedColumns: ['id'] },
         ]
       }
     }

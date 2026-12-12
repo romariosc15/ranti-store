@@ -5,6 +5,8 @@ const props = defineProps<{
   subtotalCents: number
   /** null = cannot be calculated yet (department missing) */
   shippingCents: number | null
+  /** The order already exists: adding more products is no longer possible */
+  placed?: boolean
 }>()
 
 const total = computed(() => props.subtotalCents + (props.shippingCents ?? 0))
@@ -52,7 +54,7 @@ const missingForFree = computed(() => FREE_SHIPPING_FROM_CENTS - props.subtotalC
       </div>
     </dl>
     <p
-      v-if="missingForFree > 0"
+      v-if="!placed && missingForFree > 0"
       class="text-sm text-muted"
     >
       Te faltan {{ formatPEN(missingForFree) }} para el envío gratis.

@@ -6,6 +6,7 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 const LIMITS: Record<string, LimiterName> = {
   '/api/checkout': 'CHECKOUT_LIMITER',
+  '/api/pagos': 'CHECKOUT_LIMITER',
   '/api/contacto': 'FORMS_LIMITER',
   '/api/reclamaciones': 'FORMS_LIMITER',
   '/api/avisame': 'FORMS_LIMITER',

@@ -11,19 +11,23 @@ const pageCache = { swr: true, maxAge: 600, integrity: BUILD_ID, group: `pages-$
 
 const isDev = process.env.NODE_ENV !== 'production'
 
+// Mercado Pago (card form and fraud prevention), only on the payment page
+const MERCADO_PAGO = 'https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolivre.com https://http2.mlstatic.com'
+const PAYMENT_PAGE = '/pedido/pagar'
+
 // Content Security Policy: only our own domain, Supabase (API, Auth,
 // Storage) and Cloudflare Turnstile (CAPTCHA). Nuxt writes the page data in inline scripts, so 'unsafe-inline'
 // stays for scripts and styles; everything else is locked down. In development
 // Vite also needs eval and its WebSocket for hot reload.
-const csp = [
+const csp = (extra = '') => [
   `default-src 'self'`,
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com${isDev ? ` 'unsafe-eval'` : ''}`,
-  `style-src 'self' 'unsafe-inline'`,
-  `img-src 'self' data: blob: https://*.supabase.co`,
-  `font-src 'self' data:`,
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.iconify.design https://challenges.cloudflare.com https://cloudflareinsights.com${isDev ? ' ws: http://localhost:*' : ''}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com${extra}${isDev ? ` 'unsafe-eval'` : ''}`,
+  `style-src 'self' 'unsafe-inline'${extra}`,
+  `img-src 'self' data: blob: https://*.supabase.co${extra}`,
+  `font-src 'self' data:${extra}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.iconify.design https://challenges.cloudflare.com https://cloudflareinsights.com${extra}${isDev ? ' ws: http://localhost:*' : ''}`,
   // Turnstile (CAPTCHA) runs in an iframe from Cloudflare
-  `frame-src https://challenges.cloudflare.com`,
+  `frame-src https://challenges.cloudflare.com${extra}`,
   `frame-ancestors 'none'`,
   `object-src 'none'`,
   `base-uri 'self'`,
@@ -32,7 +36,7 @@ const csp = [
 ].join('; ')
 
 const securityHeaders = {
-  'Content-Security-Policy': csp,
+  'Content-Security-Policy': csp(),
   // HTTPS only for a year, subdomains included
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-Content-Type-Options': 'nosniff',
@@ -102,6 +106,10 @@ export default defineNuxtConfig({
     // Server only: transactional emails through Resend (NUXT_RESEND_API_KEY).
     // Empty = emails are logged instead of sent.
     resendApiKey: '',
+    // Server only: Mercado Pago (NUXT_MERCADOPAGO_ACCESS_TOKEN charges the orders,
+    // NUXT_MERCADOPAGO_WEBHOOK_SECRET checks its notifications).
+    mercadopagoAccessToken: '',
+    mercadopagoWebhookSecret: '',
     public: {
       // Demo account (demo_admin role, read-only) shown on /login
       demoEmail: '',
@@ -110,6 +118,11 @@ export default defineNuxtConfig({
       // login and password recovery CAPTCHA. Empty = no CAPTCHA. The secret key
       // only goes in Supabase (Authentication → Attack Protection).
       turnstileSiteKey: '',
+      // Mercado Pago public key (NUXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY). Empty = no
+      // online payments: orders just stay pending.
+      mercadopagoPublicKey: '',
+      // Shows the test card on the payment page. Turn off with real credentials.
+      paymentsTestMode: true,
       // Serve photos resized by Cloudflare Image Transformations
       // (NUXT_PUBLIC_IMAGE_TRANSFORMS=true in wrangler.jsonc). Off in local
       // development, where /cdn-cgi/image does not exist.
@@ -132,6 +145,9 @@ export default defineNuxtConfig({
 
   routeRules: {
     '/**': { headers: securityHeaders },
+    // Open it with a full page load (external: true): the browser keeps the
+    // policy of the first document during client-side navigation
+    [PAYMENT_PAGE]: { ssr: false, headers: { 'Content-Security-Policy': csp(` ${MERCADO_PAGO}`) } },
     '/admin/**': { ssr: false, robots: false },
     '/cuenta/**': { ssr: false, robots: false },
   },
