@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import type { CheckoutResult } from '~~/shared/schemas/checkout'
-
 useSeoMeta({ title: 'Pedido registrado', robots: 'noindex' })
 
-const order = ref<(CheckoutResult & { email: string }) | null>(null)
+const order = ref<LastOrder | null>(null)
+const paymentsEnabled = !!useRuntimeConfig().public.mercadopagoPublicKey
 
 onMounted(() => {
-  try {
-    order.value = JSON.parse(sessionStorage.getItem('ranti-last-order') ?? 'null')
-  }
-  catch {
-    order.value = null
+  order.value = readLastOrder()
+})
+
+const payment = computed(() => {
+  switch (order.value?.payment) {
+    case 'approved': return { color: 'success' as const, icon: 'i-lucide-circle-check', title: 'Pago confirmado', description: 'Ya estamos preparando tu pedido.' }
+    case 'in_review': return { color: 'info' as const, icon: 'i-lucide-clock', title: 'Estamos verificando tu pago', description: 'Te avisaremos por correo apenas se confirme. No necesitas pagar de nuevo.' }
+    default: return { color: 'warning' as const, icon: 'i-lucide-clock', title: 'Pago pendiente', description: 'Reservaremos tus productos cuando se confirme el pago.' }
   }
 })
 
@@ -38,13 +40,22 @@ const shortId = computed(() => order.value?.orderNumber || order.value?.orderId.
         class="text-left"
         :subtotal-cents="order.subtotalCents"
         :shipping-cents="order.shippingCents"
+        placed
       />
       <UAlert
-        icon="i-lucide-info"
-        color="info"
+        class="text-left"
         variant="soft"
-        title="Pago pendiente"
-        description="Esta es una demo: la integración de pagos con Culqi, Izipay y Mercado Pago es el siguiente paso."
+        :color="payment.color"
+        :icon="payment.icon"
+        :title="payment.title"
+        :description="payment.description"
+      />
+      <UButton
+        v-if="paymentsEnabled && !order.payment"
+        to="/pedido/pagar"
+        external
+        icon="i-lucide-lock"
+        label="Pagar ahora"
       />
     </template>
     <p
@@ -56,6 +67,7 @@ const shortId = computed(() => order.value?.orderNumber || order.value?.orderId.
 
     <UButton
       to="/productos"
+      :variant="order && !order.payment && paymentsEnabled ? 'outline' : 'solid'"
       label="Seguir comprando"
     />
   </div>

@@ -23,6 +23,10 @@ export default async function globalTeardown() {
 
   const db = createClient<Database>(url, secretKey, { auth: { persistSession: false } })
 
+  // Cancelling a paid order returns its stock
+  const { error: cancelError } = await db.from('orders').update({ status: 'cancelled' }).eq('email', E2E_EMAIL).eq('status', 'paid')
+  if (cancelError) console.error(`[e2e cleanup] Could not return the stock: ${cancelError.message}`)
+
   // order_items are removed by the ON DELETE CASCADE on orders
   const results = await Promise.all(
     (['orders', 'contact_messages', 'complaints'] as const).map(async (table) => {

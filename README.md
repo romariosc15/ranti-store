@@ -75,6 +75,8 @@ tests/
 
 **Correos:** la tienda envía los correos de pedidos, reclamos y contacto con la API de Resend, después de responder al cliente (`event.waitUntil`), así que un fallo del proveedor nunca bloquea una compra. Los correos de cuenta (recuperar contraseña) los envía Supabase Auth por SMTP con la misma cuenta de Resend; la plantilla en español está en `supabase/templates/recovery.html`.
 
+**Pagos:** el pedido se crea como pendiente y se paga en `/pedido/pagar` con Mercado Pago (API de Orders). El navegador convierte la tarjeta o el código de Yape en un token de un solo uso, así que los datos de la tarjeta nunca pasan por la tienda; `POST /api/pagos` cobra con el monto guardado en la base de datos y, si se aprueba, el pedido pasa a pagado y se descuenta el stock. Si el stock se agotó justo en ese momento, el cobro se devuelve solo. `POST /api/webhooks/mercadopago` recibe lo que cambia después (pagos en revisión, devoluciones) y verifica la firma de cada aviso.
+
 **Imágenes:** se guardan en el bucket público `media` de Supabase Storage; la base de datos solo guarda la ruta relativa.
 
 **Reinicio nocturno de la demo:** cada día a las 3:00 a. m. (hora de Lima), `pg_cron` ejecuta la función `reset_demo()` dentro de Supabase. Borra los pedidos, mensajes, reclamos y suscripciones que dejan los visitantes y genera 60 pedidos de ejemplo de los últimos 30 días, para que el dashboard siempre tenga actividad. El catálogo y el contenido que edita el administrador (productos, banners, preguntas frecuentes) se conservan. Para una tienda real se desactiva con `select cron.unschedule('reset-demo');`.
@@ -128,7 +130,7 @@ pnpm build
 pnpm exec wrangler deploy --secrets-file secretos.json   # primera vez
 ```
 
-`secretos.json` contiene `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_SUPABASE_SECRET_KEY`, `NUXT_RESEND_API_KEY` (opcional, para los correos) y, si quieres el botón de la cuenta demo, `NUXT_PUBLIC_DEMO_EMAIL` y `NUXT_PUBLIC_DEMO_PASSWORD`. **No lo subas al repositorio** y bórralo después. Luego define la URL pública:
+`secretos.json` contiene `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_SUPABASE_SECRET_KEY`, `NUXT_RESEND_API_KEY` (opcional, para los correos), `NUXT_MERCADOPAGO_ACCESS_TOKEN` y `NUXT_MERCADOPAGO_WEBHOOK_SECRET` (pagos) y, si quieres el botón de la cuenta demo, `NUXT_PUBLIC_DEMO_EMAIL` y `NUXT_PUBLIC_DEMO_PASSWORD`. **No lo subas al repositorio** y bórralo después. Luego define la URL pública:
 
 ```bash
 pnpm exec wrangler secret put NUXT_PUBLIC_SITE_URL
@@ -163,7 +165,7 @@ Después de eso, **cada push a `master` se publica solo** (ver CI abajo). Para d
 - [x] Contacto, Nosotros, Preguntas frecuentes y Libro de Reclamaciones virtual
 - [x] Despliegue en Cloudflare Workers
 - [x] Reinicio nocturno de la demo (pg_cron)
-- [ ] Pagos en modo prueba: Culqi o Izipay (tarjeta, Yape y Plin) y Mercado Pago
+- [x] Pagos en modo prueba con Mercado Pago (tarjeta y Yape)
 - [ ] Asistente de compras con IA que responde con el catálogo y las preguntas frecuentes
 - [x] Correos transaccionales (confirmación de pedido, copia del reclamo y contacto)
 - [ ] Edición completa de productos, banners, preguntas frecuentes e imágenes en el panel

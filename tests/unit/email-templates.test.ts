@@ -5,6 +5,7 @@ import {
   contactReceivedEmail,
   escapeHtml,
   orderConfirmationEmail,
+  paymentConfirmedEmail,
   staffComplaintNotification,
   staffContactNotification,
   type StoreInfo,
@@ -25,6 +26,15 @@ describe('escapeHtml', () => {
   it('neutralizes markup typed by customers', () => {
     expect(escapeHtml('<script>alert("x")</script> & \'y\''))
       .toBe('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &#39;y&#39;')
+  })
+})
+
+describe('paymentConfirmedEmail', () => {
+  it('states the amount and escapes the name', () => {
+    const email = paymentConfirmedEmail({ number: 1061, customerName: '<b>Ana', totalCents: 27300 }, store)
+    expect(email.subject).toBe('Pago confirmado: pedido #1061')
+    expect(plain(email.html)).toContain('S/ 273.00')
+    expect(email.html).not.toContain('<b>Ana')
   })
 })
 

@@ -8,6 +8,7 @@ import { DEPARTAMENTOS } from '~~/shared/utils/shipping'
 const cart = useCartStore()
 const toast = useToast()
 const user = useSupabaseUser()
+const paymentsEnabled = !!useRuntimeConfig().public.mercadopagoPublicKey
 
 useSeoMeta({ title: 'Finalizar compra', robots: 'noindex' })
 
@@ -46,9 +47,11 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutData>) {
   submitting.value = true
   try {
     const result = await $fetch<CheckoutResult>('/api/checkout', { method: 'POST', body: formData.value })
-    sessionStorage.setItem('ranti-last-order', JSON.stringify({ ...result, email: state.email }))
+    saveLastOrder({ ...result, email: state.email, dni: isFactura.value ? undefined : state.documentNumber })
     cart.clear()
-    await navigateTo('/pedido/confirmado')
+    // Full page load: the payment page has its own security policy
+    if (paymentsEnabled) await navigateTo('/pedido/pagar', { external: true })
+    else await navigateTo('/pedido/confirmado')
   }
   catch (error) {
     const message = error instanceof FetchError ? error.data?.message : undefined
@@ -266,11 +269,14 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutData>) {
               block
               size="lg"
               :loading="submitting"
-              label="Confirmar pedido"
+              :label="paymentsEnabled ? 'Continuar al pago' : 'Confirmar pedido'"
               icon="i-lucide-lock"
             />
-            <p class="text-xs text-muted">
-              En el siguiente paso podrás pagar con tarjeta, Yape o Mercado Pago (próximamente).
+            <p
+              v-if="paymentsEnabled"
+              class="text-xs text-muted"
+            >
+              En el siguiente paso pagas con tarjeta o Yape.
             </p>
           </OrderSummary>
         </UForm>

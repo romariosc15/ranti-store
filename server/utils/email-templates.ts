@@ -142,6 +142,31 @@ ${button(`${store.siteUrl}/productos`, 'Seguir comprando')}`)
   return { subject: `Tu pedido #${order.number} en Ranti Store`, html, text }
 }
 
+export interface PaymentEmailData {
+  number: number
+  customerName: string | null
+  totalCents: number
+}
+
+export function paymentConfirmedEmail(p: PaymentEmailData, store: StoreInfo): EmailContent {
+  const name = p.customerName?.split(' ')[0] ?? ''
+  const title = `¡Pago confirmado${name ? `, ${name}` : ''}!`
+
+  const html = layout(store, `Recibimos tu pago de ${formatPEN(p.totalCents)}`, `
+${heading(title)}
+<p style="margin:0;">Recibimos tu pago de <strong>${formatPEN(p.totalCents)}</strong> por el pedido <strong>#${p.number}</strong>. Ya lo estamos preparando; te avisaremos cuando salga a reparto.</p>
+${button(`${store.siteUrl}/productos`, 'Seguir comprando')}`)
+
+  const text = [
+    title,
+    `Recibimos tu pago de ${formatPEN(p.totalCents)} por el pedido #${p.number}. Ya lo estamos preparando; te avisaremos cuando salga a reparto.`,
+    '',
+    DEMO_NOTE,
+  ].join('\n')
+
+  return { subject: `Pago confirmado: pedido #${p.number}`, html, text }
+}
+
 // ---------------------------------------------------------------------------
 // Libro de Reclamaciones: copy of the complaint sheet for the consumer
 // ---------------------------------------------------------------------------
