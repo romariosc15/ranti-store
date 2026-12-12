@@ -36,7 +36,7 @@ const perks = [
   { icon: 'i-lucide-truck', text: 'Envío a todo el Perú (gratis desde S/ 500)' },
   { icon: 'i-lucide-badge-check', text: 'Garantía oficial de 12 meses' },
   { icon: 'i-lucide-rotate-ccw', text: 'Cambios y devoluciones en 7 días' },
-  { icon: 'i-lucide-smartphone', text: 'Paga con tarjeta, Yape o Plin' },
+  { icon: 'i-lucide-smartphone', text: 'Paga con tarjeta o Yape' },
 ]
 
 useSeoMeta({

@@ -168,7 +168,7 @@ insert into public.faqs (category, question, answer, sort_order) values
   ('Envíos', '¿Cómo hago seguimiento a mi pedido?',
    'Al confirmar tu compra recibes un número de pedido. Con ese número puedes escribirnos por WhatsApp o desde la página de Contacto y te informamos el estado del envío.', 3),
   ('Pagos', '¿Qué medios de pago aceptan?',
-   'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express), Yape, Plin y Mercado Pago. Todos los pagos se procesan en pasarelas seguras: nunca guardamos los datos de tu tarjeta.', 4),
+   'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) y Yape, para pedidos de hasta S/ 2,000. Los pagos se procesan con Mercado Pago: nunca vemos ni guardamos los datos de tu tarjeta.', 4),
   ('Pagos', '¿Puedo pagar en cuotas?',
    'Sí, con tarjeta de crédito puedes pagar en cuotas según las condiciones de tu banco.', 5),
   ('Comprobantes', '¿Emiten boleta o factura?',
