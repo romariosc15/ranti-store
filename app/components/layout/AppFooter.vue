@@ -5,7 +5,7 @@ const { data: categories } = await useCategories()
 const trust = [
   { icon: 'i-lucide-truck', title: 'Envío a todo el Perú', text: 'Gratis desde S/ 500' },
   { icon: 'i-lucide-headset', title: 'Asesoría experta', text: 'Te ayudamos a elegir' },
-  { icon: 'i-lucide-shield-check', title: 'Pago seguro', text: 'Tarjeta, Yape o Plin' },
+  { icon: 'i-lucide-shield-check', title: 'Pago seguro', text: 'Tarjeta o Yape' },
   { icon: 'i-lucide-badge-check', title: 'Garantía oficial', text: '12 meses en todo' },
 ]
 
@@ -39,7 +39,7 @@ const columns = computed(() => [
   },
 ])
 
-const payments = ['Visa', 'Mastercard', 'Amex', 'Yape', 'Plin', 'Mercado Pago']
+const payments = ['Visa', 'Mastercard', 'Amex', 'Yape', 'Mercado Pago']
 </script>
 
 <template>

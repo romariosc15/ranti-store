@@ -36,7 +36,7 @@ const tabProducts = computed(() => {
 
 useSeoMeta({
   title: 'Tecnología en Perú',
-  description: 'Laptops, celulares, audio y accesorios con envío a todo el Perú. Paga con tarjeta, Yape o Plin.',
+  description: 'Laptops, celulares, audio y accesorios con envío a todo el Perú. Paga con tarjeta o Yape.',
 })
 
 useSchemaOrg([defineWebSite({ name: 'Ranti Store' }), defineWebPage()])

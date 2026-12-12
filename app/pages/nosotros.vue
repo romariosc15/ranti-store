@@ -16,7 +16,7 @@ const values = [
   { icon: 'i-lucide-badge-check', title: 'Originalidad garantizada', text: 'Trabajamos solo con distribuidores autorizados. Cada producto viene sellado y con garantía oficial.' },
   { icon: 'i-lucide-handshake', title: 'Asesoría honesta', text: 'Te recomendamos lo que de verdad necesitas, no lo más caro. Pregúntanos antes de comprar.' },
   { icon: 'i-lucide-receipt-text', title: 'Todo en regla', text: 'Precios en soles con IGV, boleta o factura electrónica y Libro de Reclamaciones a tu disposición.' },
-  { icon: 'i-lucide-map-pin', title: 'Hecho para el Perú', text: 'Pagos con Yape y Plin, envíos a todo el país y atención por WhatsApp en tu idioma.' },
+  { icon: 'i-lucide-map-pin', title: 'Hecho para el Perú', text: 'Pagos con tarjeta y Yape, envíos a todo el país y atención por WhatsApp en tu idioma.' },
 ]
 </script>
 
